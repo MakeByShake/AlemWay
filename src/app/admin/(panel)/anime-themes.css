@@ -1,0 +1,231 @@
+/*
+ * Personal anime designs for the admin (admins.<login>.theme). Our own drawings and colours,
+ * no characters or pictures from any real anime. Pictures are in components/admin/theme/anime.tsx.
+ *   sakura  — «Сакура»: light, pink, falling petals
+ *   neon    — «Неон-Токио»: dark night city, pink and cyan neon
+ *   manga   — «Манга»: white paper, black ink, halftone dots, yellow marker
+ *   tsukimi — «Лунная ночь»: deep blue night, moon, stars, gold
+ */
+
+/* ---------- Shared for the two dark designs ---------- */
+html:has(:is(.theme-neon, .theme-tsukimi)) {
+  color-scheme: dark;
+  --color-red-50: #3a1016;
+  --color-red-100: #4a141c;
+  --color-red-200: #6b1a26;
+  --color-red-300: #a3303f;
+  --color-red-600: #ff6b7a;
+  --color-red-700: #ff8a96;
+  --color-orange-50: #33200e;
+  --color-orange-100: #4a2c10;
+  --color-orange-300: #b0652a;
+  --color-orange-600: #fb923c;
+  --color-orange-700: #fdba74;
+  --color-orange-800: #fed7aa;
+  --color-orange-900: #ffedd5;
+  --color-amber-50: #33270e;
+  --color-amber-100: #4a3812;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-amber-900: #fef3c7;
+  --color-emerald-50: #0f241a;
+  --color-emerald-600: #34d399;
+  --color-blue-50: #0f1c33;
+  --color-warn: #f5c35b;
+  --color-warn-soft: #33270e;
+}
+html:has(:is(.theme-neon, .theme-tsukimi)) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
+  background-color: rgba(0, 0, 0, 0.25);
+  border-color: var(--color-line);
+  color: var(--color-ink);
+}
+html:has(:is(.theme-neon, .theme-tsukimi)) :is(.text-\[\#0a7a42\], .text-\[\#128c4a\]) { color: #4ade80; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .text-\[\#be123c\] { color: #fb7185; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .text-\[\#7c3aed\] { color: #c4b5fd; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .text-\[\#0369a1\] { color: #7dd3fc; }
+html:has(:is(.theme-neon, .theme-tsukimi)) :is(.bg-\[\#fff3c4\], .bg-\[\#fff8dc\]) { background-color: #33270e; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .bg-\[\#ffe4e6\] { background-color: #3a1016; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .bg-\[\#f3e8ff\] { background-color: #2a1a3d; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .bg-\[\#e0f2fe\] { background-color: #0f2433; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .bg-emerald-50 .bg-brand { background-color: #34d399; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .bg-emerald-50 .bg-brand-soft.text-brand { background-color: rgba(52, 211, 153, 0.14); color: #6ee7b7; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .bg-blue-50 .bg-brand { background-color: #60a5fa; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .bg-blue-50 .bg-brand-soft.text-brand { background-color: rgba(96, 165, 250, 0.15); color: #93c5fd; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .bg-orange-50 .bg-brand { background-color: #fb923c; }
+html:has(:is(.theme-neon, .theme-tsukimi)) .bg-orange-50 .bg-brand-soft.text-brand { background-color: rgba(251, 146, 60, 0.15); color: #fdba74; }
+
+/* ---------- «Неон-Токио» ---------- */
+html:has(.theme-neon) {
+  background: #07061a;
+  --color-brand: #ff3ea5;
+  --color-brand-dark: #e01f88;
+  --color-brand-soft: rgba(255, 62, 165, 0.16);
+  --color-accent: #22e6ff;
+  --color-accent-soft: rgba(34, 230, 255, 0.12);
+  --color-ink: #eef0ff;
+  --color-muted: #9a9cc4;
+  --color-surface: #141238;
+  --color-line: #2c2960;
+}
+html:has(.theme-neon) body {
+  background:
+    radial-gradient(900px 500px at 100% 0%, rgba(255, 62, 165, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 0% 100%, rgba(34, 230, 255, 0.14), transparent 60%),
+    #07061a;
+  background-attachment: fixed;
+}
+html:has(.theme-neon) :is(.bg-white, .card, .btn-ghost) { background-color: #100e2c; }
+html:has(.theme-neon) :is(.bg-white\/80, .bg-white\/90) { background-color: rgba(16, 14, 44, 0.9); }
+html:has(.theme-neon) .bg-emerald-50 { background-color: #0b2420; }
+html:has(.theme-neon) main :is(.card, .bg-white.border) { transition: border-color 0.15s, box-shadow 0.15s; }
+html:has(.theme-neon) main :is(.card, .bg-white.border):hover {
+  border-color: #ff3ea5;
+  box-shadow: 0 0 0 1px rgba(255, 62, 165, 0.35), 0 0 22px -4px rgba(255, 62, 165, 0.45), 0 0 40px -12px rgba(34, 230, 255, 0.35);
+}
+.theme-neon .anime-aside {
+  background: linear-gradient(180deg, #0b0924 0%, #0e0b2e 100%);
+  border-color: #2c2960;
+  box-shadow: inset -1px 0 0 rgba(34, 230, 255, 0.35);
+}
+.theme-neon nav [aria-current="page"] {
+  background: linear-gradient(90deg, rgba(255, 62, 165, 0.3), rgba(34, 230, 255, 0.08));
+  color: #fff;
+  box-shadow: inset 3px 0 0 #22e6ff;
+}
+.theme-neon main h1 {
+  color: #fff;
+  text-shadow: 0 0 6px rgba(255, 62, 165, 0.9), 0 0 22px rgba(255, 62, 165, 0.55), 0 0 42px rgba(34, 230, 255, 0.35);
+}
+
+/* ---------- «Лунная ночь» ---------- */
+html:has(.theme-tsukimi) {
+  background: #0a1230;
+  --color-brand: #f2c766;
+  --color-brand-dark: #d9a93f;
+  --color-brand-soft: rgba(242, 199, 102, 0.14);
+  --color-accent: #7fd1c7;
+  --color-accent-soft: rgba(127, 209, 199, 0.12);
+  --color-ink: #eef1fa;
+  --color-muted: #9aa6c8;
+  --color-surface: #16214a;
+  --color-line: #26335f;
+}
+html:has(.theme-tsukimi) body {
+  background:
+    radial-gradient(700px 420px at 88% 6%, rgba(242, 199, 102, 0.16), transparent 60%),
+    linear-gradient(180deg, #0a1230 0%, #0d1838 60%, #101c42 100%);
+  background-attachment: fixed;
+}
+html:has(.theme-tsukimi) :is(.bg-white, .card, .btn-ghost) { background-color: #111b40; }
+html:has(.theme-tsukimi) :is(.bg-white\/80, .bg-white\/90) { background-color: rgba(17, 27, 64, 0.9); }
+html:has(.theme-tsukimi) .bg-emerald-50 { background-color: #0f2626; }
+html:has(.theme-tsukimi) .bg-brand { color: #1a1405; }
+html:has(.theme-tsukimi) main :is(.card, .bg-white.border):hover {
+  border-color: #4a5a8f;
+  box-shadow: 0 10px 30px -16px rgba(242, 199, 102, 0.45);
+}
+.theme-tsukimi .anime-aside {
+  background: linear-gradient(180deg, #08102b 0%, #0c1636 100%);
+  border-color: #1d2a55;
+}
+.theme-tsukimi nav [aria-current="page"] {
+  background: linear-gradient(90deg, rgba(242, 199, 102, 0.22), rgba(242, 199, 102, 0.04));
+  color: #fff3d6;
+  box-shadow: inset 3px 0 0 #f2c766;
+}
+.theme-tsukimi main h1 { text-shadow: 0 0 26px rgba(242, 199, 102, 0.35); }
+
+/* ---------- «Сакура» (light) ---------- */
+html:has(.theme-sakura) {
+  background: #fff6f9;
+  --color-brand: #e2457f;
+  --color-brand-dark: #c42f66;
+  --color-brand-soft: #ffe3ee;
+  --color-accent: #3fae7a;
+  --color-ink: #3b1d2b;
+  --color-muted: #8a6575;
+  --color-surface: #fff0f5;
+  --color-line: #f6d6e2;
+}
+html:has(.theme-sakura) body {
+  background:
+    radial-gradient(800px 420px at 100% 0%, rgba(255, 183, 206, 0.45), transparent 60%),
+    radial-gradient(700px 420px at 0% 100%, rgba(255, 214, 228, 0.6), transparent 60%),
+    #fff6f9;
+  background-attachment: fixed;
+}
+html:has(.theme-sakura) :is(.bg-white, .card) { background-color: rgba(255, 255, 255, 0.86); }
+html:has(.theme-sakura) main :is(.card, .bg-white.border) { border-radius: 20px; transition: box-shadow 0.2s, transform 0.2s; }
+html:has(.theme-sakura) main :is(.card, .bg-white.border):hover { box-shadow: 0 12px 28px -18px rgba(226, 69, 127, 0.55); }
+.theme-sakura .anime-aside {
+  background: linear-gradient(180deg, #fff 0%, #fff0f6 100%);
+  border-color: #f6d6e2;
+}
+.theme-sakura nav [aria-current="page"] {
+  background: linear-gradient(90deg, #ffd3e3, #fff0f6);
+  color: #b8295e;
+  box-shadow: inset 3px 0 0 #e2457f;
+}
+
+/* ---------- «Манга» (light, black ink) ---------- */
+html:has(.theme-manga) {
+  background: #fbfaf5;
+  --color-brand: #111111;
+  --color-brand-dark: #000000;
+  --color-brand-soft: #fff27a;
+  --color-accent: #e11d48;
+  --color-ink: #111111;
+  --color-muted: #55534c;
+  --color-surface: #f1efe6;
+  --color-line: #cfcbbd;
+  --radius-card: 6px;
+}
+html:has(.theme-manga) body {
+  background-color: #fbfaf5;
+  background-image: radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1.3px);
+  background-size: 9px 9px;
+  background-attachment: fixed;
+}
+html:has(.theme-manga) :is(.bg-white, .card) { background-color: #ffffff; }
+html:has(.theme-manga) main :is(.card, .bg-white.border) {
+  border: 2.5px solid #111 !important;
+  border-radius: 6px;
+  box-shadow: 5px 5px 0 #111;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+html:has(.theme-manga) main :is(.card, .bg-white.border):hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #111; }
+html:has(.theme-manga) .text-brand { color: #111; }
+html:has(.theme-manga) .bg-brand-soft { background-color: #fff27a; }
+.theme-manga .anime-aside {
+  background: #fff;
+  border-color: #111;
+  border-width: 0 2.5px 2.5px 0;
+}
+.theme-manga nav [aria-current="page"] {
+  background: #fff27a;
+  color: #111;
+  box-shadow: inset 0 0 0 2px #111;
+  transform: rotate(-1deg);
+}
+.theme-manga main h1 {
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  text-shadow: 3px 3px 0 #fff27a;
+}
+
+/* ---------- Motion for the pictures ---------- */
+@keyframes aw-petal {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.9; }
+  100% { transform: translate3d(-14vw, 110vh, 0) rotate(540deg); opacity: 0.2; }
+}
+.aw-petal { position: absolute; top: 0; animation: aw-petal linear infinite; }
+@keyframes aw-twinkle { 0%, 100% { opacity: 0.25 } 50% { opacity: 1 } }
+.aw-twinkle { animation: aw-twinkle 3.5s ease-in-out infinite; }
+@keyframes aw-neon { 0%, 92%, 100% { opacity: 1 } 94% { opacity: 0.55 } 96% { opacity: 0.9 } }
+.aw-neon { animation: aw-neon 6s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .aw-petal, .aw-twinkle, .aw-neon { animation: none; }
+  .aw-petal { display: none; }
+}
