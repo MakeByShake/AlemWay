@@ -380,3 +380,11 @@ html:has(.theme-power-cat) .bg-blue-50 .bg-brand { background-color: #3b82f6; }
 html:has(.theme-power-cat) .bg-blue-50 .bg-brand-soft.text-brand { background-color: #dbe8ff; color: #1d4ed8; }
 html:has(.theme-power-cat) .bg-orange-50 .bg-brand { background-color: #f97316; }
 html:has(.theme-power-cat) .bg-orange-50 .bg-brand-soft.text-brand { background-color: #ffe4cc; color: #c2410c; }
+
+/* Own pictures (uploaded on the «Дизайн» page): soft fade when the next one comes, a frame in the theme's colour. */
+@keyframes aw-pic-fade { from { opacity: 0 } }
+.aw-pic-fade { animation: aw-pic-fade 0.8s ease both; }
+@media (prefers-reduced-motion: reduce) { .aw-pic-fade { animation: none; } }
+.aw-pic-card { border: 2px solid var(--color-brand); box-shadow: 0 10px 30px -14px var(--color-brand); }
+.aw-pic-mini { border: 2px solid var(--color-brand); }
+html:has(.theme-manga) .aw-pic-card { border: 2.5px solid #111; box-shadow: 5px 5px 0 #111; border-radius: 6px; }

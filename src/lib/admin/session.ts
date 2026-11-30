@@ -49,7 +49,10 @@ export type AdminUser = {
   /** Personal admin design: "akatsuki", an anime design ("sakura", "neon", "manga", "tsukimi", "power-…") or "default".
    *  Unset = the usual design; the switch shows only for people with a design or the «Администратор» role. */
   theme?: string;
+  /** Own pictures for the personal design (private files, shown only to this person). */
+  pics?: ThemePic[];
 };
+export type ThemePic = { _key: string; path: string };
 export const ADMIN_THEMES = ["default", "akatsuki", "sakura", "neon", "manga", "tsukimi", "power-blood", "power-cat", "power-saw"] as const;
 /** Designs given to a person until they pick another one themselves (user's wish, 30 Nov 2026). */
 const START_THEME: Record<string, string> = { yera: "manga" };
@@ -92,7 +95,7 @@ export function sessionValue(user: Pick<AdminUser, "login" | "sessionVersion">) 
 
 export async function getAdminUserByLogin(login: string): Promise<AdminUser | null> {
   if (!LOGIN_RE.test(login)) return null;
-  return writeClient().fetch<AdminUser | null>(`*[_id == $id][0]{_id, login, name, role, passwordHash, sessionVersion, createdAt, theme}`, {
+  return writeClient().fetch<AdminUser | null>(`*[_id == $id][0]{_id, login, name, role, passwordHash, sessionVersion, createdAt, theme, pics}`, {
     id: adminUserId(login),
   });
 }

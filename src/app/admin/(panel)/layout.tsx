@@ -7,6 +7,7 @@ import { AdminNav } from "@/components/admin/AdminNav";
 import { StaffLock, StaffLockToggle } from "@/components/admin/StaffLock";
 import { AkatsukiBackdrop, AkatsukiLogo, KanjiRing, RedCloud } from "@/components/admin/theme/akatsuki";
 import { AnimeBackdrop, THEME_INFO, isAnimeTheme } from "@/components/admin/theme/anime";
+import { ThemePics } from "@/components/admin/theme/ThemePics";
 import "./anime-themes.css";
 
 export const dynamic = "force-dynamic";
@@ -19,14 +20,19 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   const aka = theme === "akatsuki";
   const anime = isAnimeTheme(theme) ? theme : undefined;
   const kanji = THEME_INFO[theme ?? ""]?.kanji;
+  const design = canPickTheme({ ...me, theme });
+  // Own pictures (uploaded on the «Дизайн» page): faded behind the admin, a card in the menu, tap to see big.
+  const pics = design ? (me.pics ?? []).map((p) => p._key) : [];
   return (
     <div className={clsx("min-h-dvh lg:flex", aka && "theme-akatsuki relative", anime && `theme-${anime} relative`)}>
       {aka && <AkatsukiBackdrop />}
       {anime && <AnimeBackdrop theme={anime} />}
+      {pics.length > 0 && <ThemePics keys={pics} kind="back" />}
       <aside
         className={clsx(
           "border-b border-line lg:sticky lg:top-0 lg:h-dvh lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0",
-          aka ? "aka-aside relative z-10 overflow-hidden" : anime ? "anime-aside relative z-10" : "bg-white"
+          aka ? "aka-aside relative z-10 overflow-hidden" : anime ? "anime-aside relative z-10" : "relative z-10 bg-white",
+          pics.length > 0 && "lg:overflow-y-auto"
         )}
       >
         <div className="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:px-5 lg:py-6">
@@ -38,13 +44,19 @@ export default async function PanelLayout({ children }: { children: ReactNode })
             </span>
           </Link>
           <div className="flex items-center gap-1 lg:hidden">
+            {pics.length > 0 && <ThemePics keys={pics} kind="mini" />}
             <StaffLockToggle login={me.login} compact />
             <form action={logoutAction}>
               <button className="min-h-10 px-2 text-[14px] text-muted hover:text-ink">Выйти</button>
             </form>
           </div>
         </div>
-        <AdminNav owner={me.role === "owner"} money={isTopRole(me.role)} full={isFullRole(me.role)} theme={aka ? "akatsuki" : undefined} design={canPickTheme({ ...me, theme })} />
+        <AdminNav owner={me.role === "owner"} money={isTopRole(me.role)} full={isFullRole(me.role)} theme={aka ? "akatsuki" : undefined} design={design} />
+        {pics.length > 0 && (
+          <div className="hidden px-4 pt-4 lg:block">
+            <ThemePics keys={pics} kind="side" />
+          </div>
+        )}
         <div className="hidden px-5 pt-6 text-[13px] text-muted lg:block">
           <p className={clsx(aka && "flex items-center gap-2.5")}>
             {aka && <KanjiRing />}
@@ -61,7 +73,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
         </div>
         {aka && <RedCloud className="pointer-events-none absolute -bottom-4 -left-6 hidden w-[200px] opacity-25 lg:block" />}
       </aside>
-      <main className={clsx("min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8", (aka || anime) && "relative z-10")}>
+      <main className={clsx("min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8", (aka || anime || pics.length > 0) && "relative z-10")}>
         {children}
       </main>
       <StaffLock login={me.login} name={me.name} />

@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import { ADMIN_THEMES, canPickTheme, requireAdminUser, themeOf } from "@/lib/admin/session";
-import { setThemeAction } from "../../actions";
+import { removeThemePicAction, setThemeAction } from "../../actions";
 import { PageTitle } from "@/components/admin/bits";
 import { THEME_INFO } from "@/components/admin/theme/anime";
+import { ThemePicUpload } from "@/components/admin/theme/ThemePics";
 
 export const metadata = { title: "Дизайн" };
 
@@ -11,12 +12,41 @@ export default async function DesignPage() {
   const me = await requireAdminUser();
   const current = themeOf(me) ?? "default";
   if (!canPickTheme({ ...me, theme: themeOf(me) })) redirect("/admin");
+  const pics = me.pics ?? [];
   const groups = [...new Set(ADMIN_THEMES.map((t) => THEME_INFO[t].group))];
   return (
     <>
       <PageTitle title="Дизайн кабинета">
         <p className="text-[14px] text-muted">Видите только вы, у команды админка не меняется.</p>
       </PageTitle>
+      <section className="card mb-8 p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="h-card">Мои картинки</h2>
+            <p className="mt-1 max-w-xl text-[14px] text-muted">
+              Любимые арты или фото: будут на фоне админки и в меню слева, меняются каждые 20 секунд, нажмите на картинку, чтобы открыть
+              большой. Хранятся закрыто, видите только вы. До 12 штук.
+            </p>
+          </div>
+          <ThemePicUpload left={12 - pics.length} />
+        </div>
+        {pics.length > 0 && (
+          <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            {pics.map((p) => (
+              <li key={p._key} className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element -- private file from our own API */}
+                <img src={`/api/admin/theme-pic?k=${p._key}`} alt="" className="aspect-[3/4] w-full rounded-xl border border-line object-cover" />
+                <form action={removeThemePicAction} className="absolute top-1.5 right-1.5">
+                  <input type="hidden" name="key" value={p._key} />
+                  <button className="rounded-full bg-black/60 px-2 py-0.5 text-[13px] font-semibold text-white hover:bg-black/80" aria-label="Удалить картинку">
+                    ✕
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       {groups.map((g) => (
         <section key={g} className="mb-8">
           <h2 className="mb-3 text-[13px] font-semibold tracking-[0.08em] text-muted uppercase">{g}</h2>
