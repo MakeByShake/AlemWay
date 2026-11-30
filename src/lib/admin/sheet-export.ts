@@ -206,7 +206,11 @@ function teamBreak(c: TeamRow, d: Record<string, string>) {
   return { text: `${from} – ${to}`, odd };
 }
 
-export async function teamSheetRows(base = "https://alemway.kz"): Promise<SheetRow[]> {
+/**
+ * part «late»: only students who already have a declaration but whose holidays start after 4 June —
+ * the partner doesn't take them (tab «После 4 июня» in our sheet).
+ */
+export async function teamSheetRows(base = "https://alemway.kz", part: "all" | "late" = "all"): Promise<SheetRow[]> {
   const list = await writeClient().fetch<TeamRow[]>(
     `*[_type == "cabinet" && !(_id in path("drafts.**")) && coalesce(group, "new") != "baybol" && coalesce(service, "ferienjob") == "ferienjob"] | order(coalesce(number, 0) asc){
       _id, number, status, clientName, clientPhone, data, archivedData, files, party,
@@ -229,6 +233,7 @@ export async function teamSheetRows(base = "https://alemway.kz"): Promise<SheetR
     const st = c.status ?? "waiting_data";
     const [title, who, color] = TEAM_STAGE[st] ?? [st, "", "#FFFFFF"];
     const step = Math.max(ORDER.indexOf(st), 0);
+    if (part === "late" && (fitsPartner(d.breakFrom) || (step < 1 && !c.files?.declaration?.path))) continue;
     const bg = c.dean ? "#FFD8B0" : color;
     const dean = c.dean ? "❗ не ставит" : step >= 2 ? "✓ есть" : c.files?.declaration?.path ? "ждём" : "—";
     const mates = list.filter((x) => c.party && x.party === c.party && x._id !== c._id).map((x) => (x.data?.firstName || nameOf(x).split(" ").pop() || "").trim());
