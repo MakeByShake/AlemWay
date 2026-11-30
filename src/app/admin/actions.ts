@@ -8,6 +8,7 @@ import { revalidatePath } from "next/cache";
 import {
   ADMIN_COOKIE,
   ADMIN_THEMES,
+  canPickTheme,
   LOGIN_RE,
   isFullRole,
   isTopRole,
@@ -103,7 +104,7 @@ export async function logoutAction() {
 export async function setThemeAction(fd: FormData) {
   const me = await requireAdminUser();
   const theme = String(fd.get("theme") ?? "");
-  if (!me.theme || !(ADMIN_THEMES as readonly string[]).includes(theme)) return;
+  if (!canPickTheme(me) || !(ADMIN_THEMES as readonly string[]).includes(theme)) return;
   await writeClient().patch(adminUserId(me.login)).set({ theme }).commit();
   revalidatePath("/admin", "layout");
 }

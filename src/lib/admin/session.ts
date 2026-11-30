@@ -46,10 +46,13 @@ export type AdminUser = {
   passwordHash: string;
   sessionVersion: number;
   createdAt?: string;
-  /** Personal admin design: "akatsuki", or "default". Unset = the usual design and no theme switch. */
+  /** Personal admin design: "akatsuki", an anime design ("sakura", "neon", "manga", "tsukimi") or "default".
+   *  Unset = the usual design; the switch shows only for people with a design or the «Администратор» role. */
   theme?: string;
 };
-export const ADMIN_THEMES = ["default", "akatsuki"] as const;
+export const ADMIN_THEMES = ["default", "akatsuki", "sakura", "neon", "manga", "tsukimi"] as const;
+/** Who may switch designs: whoever already has one, and the «Администратор» (the site owner). */
+export const canPickTheme = (u: { theme?: string; role?: string }) => !!u.theme || u.role === "owner";
 export type SessionUser = Omit<AdminUser, "passwordHash">;
 
 export const LOGIN_RE = /^[a-z0-9_.-]{3,30}$/;
