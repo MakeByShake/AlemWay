@@ -8,7 +8,7 @@
  */
 
 /* ---------- Shared for the two dark designs ---------- */
-html:has(:is(.theme-neon, .theme-tsukimi)) {
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) {
   color-scheme: dark;
   --color-red-50: #3a1016;
   --color-red-100: #4a141c;
@@ -34,25 +34,25 @@ html:has(:is(.theme-neon, .theme-tsukimi)) {
   --color-warn: #f5c35b;
   --color-warn-soft: #33270e;
 }
-html:has(:is(.theme-neon, .theme-tsukimi)) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
   background-color: rgba(0, 0, 0, 0.25);
   border-color: var(--color-line);
   color: var(--color-ink);
 }
-html:has(:is(.theme-neon, .theme-tsukimi)) :is(.text-\[\#0a7a42\], .text-\[\#128c4a\]) { color: #4ade80; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .text-\[\#be123c\] { color: #fb7185; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .text-\[\#7c3aed\] { color: #c4b5fd; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .text-\[\#0369a1\] { color: #7dd3fc; }
-html:has(:is(.theme-neon, .theme-tsukimi)) :is(.bg-\[\#fff3c4\], .bg-\[\#fff8dc\]) { background-color: #33270e; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-\[\#ffe4e6\] { background-color: #3a1016; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-\[\#f3e8ff\] { background-color: #2a1a3d; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-\[\#e0f2fe\] { background-color: #0f2433; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-emerald-50 .bg-brand { background-color: #34d399; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-emerald-50 .bg-brand-soft.text-brand { background-color: rgba(52, 211, 153, 0.14); color: #6ee7b7; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-blue-50 .bg-brand { background-color: #60a5fa; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-blue-50 .bg-brand-soft.text-brand { background-color: rgba(96, 165, 250, 0.15); color: #93c5fd; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-orange-50 .bg-brand { background-color: #fb923c; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-orange-50 .bg-brand-soft.text-brand { background-color: rgba(251, 146, 60, 0.15); color: #fdba74; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) :is(.text-\[\#0a7a42\], .text-\[\#128c4a\]) { color: #4ade80; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .text-\[\#be123c\] { color: #fb7185; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .text-\[\#7c3aed\] { color: #c4b5fd; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .text-\[\#0369a1\] { color: #7dd3fc; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) :is(.bg-\[\#fff3c4\], .bg-\[\#fff8dc\]) { background-color: #33270e; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .bg-\[\#ffe4e6\] { background-color: #3a1016; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .bg-\[\#f3e8ff\] { background-color: #2a1a3d; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .bg-\[\#e0f2fe\] { background-color: #0f2433; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .bg-emerald-50 .bg-brand { background-color: #34d399; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .bg-emerald-50 .bg-brand-soft.text-brand { background-color: rgba(52, 211, 153, 0.14); color: #6ee7b7; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .bg-blue-50 .bg-brand { background-color: #60a5fa; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .bg-blue-50 .bg-brand-soft.text-brand { background-color: rgba(96, 165, 250, 0.15); color: #93c5fd; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .bg-orange-50 .bg-brand { background-color: #fb923c; }
+html:has(:is(.theme-neon, .theme-tsukimi, .theme-power-blood, .theme-power-saw)) .bg-orange-50 .bg-brand-soft.text-brand { background-color: rgba(251, 146, 60, 0.15); color: #fdba74; }
 
 /* ---------- «Неон-Токио» ---------- */
 html:has(.theme-neon) {
@@ -229,3 +229,154 @@ html:has(.theme-manga) .bg-brand-soft { background-color: #fff27a; }
   .aw-petal, .aw-twinkle, .aw-neon { animation: none; }
   .aw-petal { display: none; }
 }
+
+/*
+ * «Пауэр» designs (three variants, inspired by a horned blood-devil girl: red horns, blood, a cat, a chainsaw).
+ * Our own simple drawings and colours only, no pictures of the real character.
+ *   power-blood — «Кровавая демоница»: dark, blood red, amber eyes
+ *   power-cat   — «Рожки и котик»: light, blonde-peach, red horns, cat paws
+ *   power-saw   — «Бензопила»: black, orange, hazard stripes, saw teeth
+ */
+
+/* ---------- «Кровавая демоница» ---------- */
+html:has(.theme-power-blood) {
+  background: #0f0708;
+  --color-brand: #e0262f;
+  --color-brand-dark: #b5141d;
+  --color-brand-soft: rgba(224, 38, 47, 0.16);
+  --color-accent: #2fd67f;
+  --color-accent-soft: #10291c;
+  --color-ink: #f7ecea;
+  --color-muted: #b09694;
+  --color-surface: #1e1012;
+  --color-line: #3d2225;
+}
+html:has(.theme-power-blood) body {
+  background:
+    radial-gradient(900px 520px at 100% 100%, rgba(224, 38, 47, 0.2), transparent 60%),
+    radial-gradient(700px 420px at 0% 0%, rgba(255, 176, 46, 0.07), transparent 60%),
+    #0f0708;
+  background-attachment: fixed;
+}
+html:has(.theme-power-blood) :is(.bg-white, .card, .btn-ghost) { background-color: #170b0d; }
+html:has(.theme-power-blood) :is(.bg-white\/80, .bg-white\/90) { background-color: rgba(23, 11, 13, 0.9); }
+html:has(.theme-power-blood) .bg-emerald-50 { background-color: #0f241a; }
+html:has(.theme-power-blood) main :is(.card, .bg-white.border) { transition: border-color 0.15s, box-shadow 0.15s; }
+html:has(.theme-power-blood) main :is(.card, .bg-white.border):hover {
+  border-color: #7a1c22;
+  box-shadow: 0 0 0 1px rgba(224, 38, 47, 0.25), 0 10px 28px -14px rgba(224, 38, 47, 0.6);
+}
+.theme-power-blood .anime-aside {
+  background: linear-gradient(180deg, #0b0506 0%, #160809 100%);
+  border-color: #3d2225;
+  box-shadow: inset -1px 0 0 rgba(224, 38, 47, 0.35);
+}
+.theme-power-blood nav [aria-current="page"] {
+  background: linear-gradient(90deg, rgba(224, 38, 47, 0.42), rgba(224, 38, 47, 0.06));
+  color: #fff;
+  box-shadow: inset 3px 0 0 #ffb02e;
+}
+.theme-power-blood main h1 { color: #fff; text-shadow: 0 2px 0 #7a0f15, 0 0 26px rgba(224, 38, 47, 0.45); }
+
+/* ---------- «Рожки и котик» (light) ---------- */
+html:has(.theme-power-cat) {
+  background: #fff7ee;
+  --color-brand: #e0364a;
+  --color-brand-dark: #c0222f;
+  --color-brand-soft: #ffe2dc;
+  --color-ink: #3a1f14;
+  --color-muted: #8c6a58;
+  --color-surface: #fdeedf;
+  --color-line: #f1d8c2;
+  --radius-card: 18px;
+}
+html:has(.theme-power-cat) body {
+  background:
+    radial-gradient(800px 420px at 100% 0%, rgba(248, 205, 140, 0.45), transparent 60%),
+    radial-gradient(700px 420px at 0% 100%, rgba(255, 196, 180, 0.4), transparent 60%),
+    #fff7ee;
+  background-attachment: fixed;
+}
+html:has(.theme-power-cat) :is(.bg-white, .card) { background-color: rgba(255, 255, 255, 0.88); }
+html:has(.theme-power-cat) main :is(.card, .bg-white.border) { transition: box-shadow 0.2s, transform 0.2s; }
+html:has(.theme-power-cat) main :is(.card, .bg-white.border):hover { transform: translateY(-2px); box-shadow: 0 14px 28px -18px rgba(224, 54, 74, 0.55); }
+.theme-power-cat .anime-aside {
+  background: linear-gradient(180deg, #fffaf3 0%, #fde6c8 100%);
+  border-color: #f1d8c2;
+}
+.theme-power-cat nav [aria-current="page"] {
+  background: linear-gradient(90deg, #f9d59c, #fff1dc);
+  color: #9e1b2a;
+  box-shadow: inset 3px 0 0 #e0364a;
+}
+.theme-power-cat main h1 { color: #3a1f14; text-shadow: 2px 2px 0 #f9d59c; }
+
+/* ---------- «Бензопила» ---------- */
+html:has(.theme-power-saw) {
+  background: #121212;
+  --color-brand: #ff7a1a;
+  --color-brand-dark: #e0600a;
+  --color-brand-soft: rgba(255, 122, 26, 0.15);
+  --color-accent: #2fd67f;
+  --color-accent-soft: #10291c;
+  --color-ink: #f3efe8;
+  --color-muted: #a59e94;
+  --color-surface: #1d1c1a;
+  --color-line: #34312d;
+  --radius-card: 8px;
+}
+html:has(.theme-power-saw) body {
+  background:
+    radial-gradient(800px 480px at 100% 100%, rgba(255, 122, 26, 0.13), transparent 60%),
+    radial-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1.4px) 0 0 / 7px 7px,
+    #121212;
+  background-attachment: fixed;
+}
+html:has(.theme-power-saw) :is(.bg-white, .card, .btn-ghost) { background-color: #1a1918; }
+html:has(.theme-power-saw) :is(.bg-white\/80, .bg-white\/90) { background-color: rgba(26, 25, 24, 0.92); }
+html:has(.theme-power-saw) .bg-emerald-50 { background-color: #0f241a; }
+html:has(.theme-power-saw) .bg-brand { color: #1a0d02; }
+/* Cards: a thin hazard stripe on top. */
+html:has(.theme-power-saw) main :is(.card, .bg-white.border) {
+  background-image: repeating-linear-gradient(-45deg, #ff7a1a 0 7px, #1a1918 7px 14px);
+  background-size: 100% 4px;
+  background-repeat: no-repeat;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+html:has(.theme-power-saw) main :is(.card, .bg-white.border):hover {
+  border-color: #ff7a1a;
+  box-shadow: 0 10px 26px -16px rgba(255, 122, 26, 0.7);
+}
+.theme-power-saw .anime-aside {
+  background: linear-gradient(180deg, #161514 0%, #1b1917 100%);
+  border-color: #34312d;
+}
+@media (min-width: 1024px) {
+  /* Saw teeth along the menu's edge. */
+  .theme-power-saw .anime-aside::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: -9px;
+    bottom: 0;
+    width: 9px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='16' viewBox='0 0 9 16'%3E%3Cpath d='M0 0 9 5 0 16Z' fill='%23ff7a1a'/%3E%3C/svg%3E") repeat-y;
+    opacity: 0.85;
+  }
+}
+.theme-power-saw nav [aria-current="page"] {
+  background: linear-gradient(90deg, rgba(255, 122, 26, 0.3), rgba(255, 122, 26, 0.05));
+  color: #fff;
+  box-shadow: inset 4px 0 0 #ff7a1a;
+}
+.theme-power-saw main h1 { text-transform: uppercase; letter-spacing: 0.01em; text-shadow: 3px 3px 0 #b5141d; }
+@keyframes aw-drip { 0%, 100% { transform: scaleY(1) } 50% { transform: scaleY(1.12) } }
+.aw-drip { animation: aw-drip 5s ease-in-out infinite; transform-origin: top; }
+@media (prefers-reduced-motion: reduce) { .aw-drip { animation: none; } }
+/* «Рожки и котик»: client rows keep their colour (green — stamped, blue — waiting, orange — dean won't stamp). */
+html:has(.theme-power-cat) .bg-emerald-50 .bg-brand { background-color: #16a36a; }
+html:has(.theme-power-cat) .bg-emerald-50 .bg-brand-soft.text-brand { background-color: #d3f5e4; color: #0d7a4c; }
+html:has(.theme-power-cat) .bg-blue-50 .bg-brand { background-color: #3b82f6; }
+html:has(.theme-power-cat) .bg-blue-50 .bg-brand-soft.text-brand { background-color: #dbe8ff; color: #1d4ed8; }
+html:has(.theme-power-cat) .bg-orange-50 .bg-brand { background-color: #f97316; }
+html:has(.theme-power-cat) .bg-orange-50 .bg-brand-soft.text-brand { background-color: #ffe4cc; color: #c2410c; }

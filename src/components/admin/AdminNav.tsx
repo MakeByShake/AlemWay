@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useListQuery } from "./ListMemory";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { Activity, Building2, CalendarClock, Home, Inbox, MessageSquare, MessagesSquare, PenSquare, Users, UserCog, Wallet } from "lucide-react";
+import { Activity, Building2, CalendarClock, Home, Inbox, MessageSquare, MessagesSquare, Palette, PenSquare, Users, UserCog, Wallet } from "lucide-react";
 import { useLive } from "@/components/chat/live";
 import { loadInbox, useInbox } from "./chat/inbox";
 import { AKATSUKI_ICONS } from "./theme/akatsuki";
@@ -21,12 +21,13 @@ const ITEMS = [
   { href: "/admin/finance", label: "Финансы", icon: Wallet, moneyOnly: true },
   { href: "/admin/feedback", label: "Отзывы", icon: MessageSquare },
   { href: "/admin/team", label: "Команда", icon: UserCog },
+  { href: "/admin/design", label: "Дизайн", icon: Palette, designOnly: true },
 ];
 
 /** The team's list of chats changed on the server: the counter and whoever shows the list reload. */
 const inboxChanged = () => void loadInbox(true);
 
-export function AdminNav({ owner, money, full, theme }: { owner: boolean; money: boolean; full: boolean; theme?: "akatsuki" }) {
+export function AdminNav({ owner, money, full, theme, design }: { owner: boolean; money: boolean; full: boolean; theme?: "akatsuki"; design?: boolean }) {
   const ninja = theme === "akatsuki";
   const path = usePathname();
   // The number on «Чаты»: how many clients wait for a person. Nothing rings or pops up — the team looks here.
@@ -48,7 +49,7 @@ export function AdminNav({ owner, money, full, theme }: { owner: boolean; money:
   const remembered: Record<string, string> = { "/admin/clients": useListQuery("/admin/clients"), "/admin/employers": useListQuery("/admin/employers") };
   return (
     <nav ref={nav} className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3 lg:pb-0">
-      {ITEMS.filter((i) => (money || !("moneyOnly" in i)) && (full || !("fullOnly" in i))).map(({ href, label, icon }) => {
+      {ITEMS.filter((i) => (money || !("moneyOnly" in i)) && (full || !("fullOnly" in i)) && (design || !("designOnly" in i))).map(({ href, label, icon }) => {
         const Icon = (ninja && AKATSUKI_ICONS[href]) || icon;
         const active = href === "/admin" ? path === "/admin" : path.startsWith(href);
         return (
