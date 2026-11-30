@@ -46,7 +46,10 @@ export type AdminUser = {
   passwordHash: string;
   sessionVersion: number;
   createdAt?: string;
+  /** Personal admin design: "akatsuki", or "default". Unset = the usual design and no theme switch. */
+  theme?: string;
 };
+export const ADMIN_THEMES = ["default", "akatsuki"] as const;
 export type SessionUser = Omit<AdminUser, "passwordHash">;
 
 export const LOGIN_RE = /^[a-z0-9_.-]{3,30}$/;
@@ -82,7 +85,7 @@ export function sessionValue(user: Pick<AdminUser, "login" | "sessionVersion">) 
 
 export async function getAdminUserByLogin(login: string): Promise<AdminUser | null> {
   if (!LOGIN_RE.test(login)) return null;
-  return writeClient().fetch<AdminUser | null>(`*[_id == $id][0]{_id, login, name, role, passwordHash, sessionVersion, createdAt}`, {
+  return writeClient().fetch<AdminUser | null>(`*[_id == $id][0]{_id, login, name, role, passwordHash, sessionVersion, createdAt, theme}`, {
     id: adminUserId(login),
   });
 }

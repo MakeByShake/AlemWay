@@ -208,3 +208,103 @@ details > summary::-webkit-details-marker {
     padding-right: 2.6rem !important;
   }
 }
+
+/*
+ * Personal admin design «Акацуки» (set per person: admins.<login>.theme = "akatsuki").
+ * The variables sit on <html> (via :has) so dialogs and pop-ups outside the panel get them too.
+ */
+html:has(.theme-akatsuki) {
+  color-scheme: dark;
+  background: #0d0a0c;
+  --color-brand: #e0283c;
+  --color-brand-dark: #b3162a;
+  --color-brand-soft: #3a1016;
+  --color-accent: #2fd67f;
+  --color-accent-soft: #10291c;
+  --color-ink: #f4ece8;
+  --color-muted: #a3959a;
+  --color-surface: #1f181c;
+  --color-line: #3a2c31;
+  --color-warn: #f5c35b;
+  --color-warn-soft: #33270e;
+  /* Light tints become dark ones, dark texts become light ones. */
+  --color-red-50: #3a1016;
+  --color-red-100: #4a141c;
+  --color-red-200: #6b1a26;
+  --color-red-300: #a3303f;
+  --color-red-600: #ff5c6c;
+  --color-red-700: #ff7d8a;
+  --color-orange-50: #33200e;
+  --color-orange-100: #4a2c10;
+  --color-orange-300: #b0652a;
+  --color-orange-600: #fb923c;
+  --color-orange-700: #fdba74;
+  --color-orange-800: #fed7aa;
+  --color-orange-900: #ffedd5;
+  --color-amber-50: #33270e;
+  --color-amber-100: #4a3812;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-amber-900: #fef3c7;
+  --color-emerald-50: #10291c;
+  --color-emerald-600: #34d399;
+  --color-blue-50: #0f1c33;
+}
+html:has(.theme-akatsuki) body {
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(200, 16, 46, 0.16), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(200, 16, 46, 0.1), transparent 60%),
+    #0d0a0c;
+  background-attachment: fixed;
+}
+html:has(.theme-akatsuki) :is(.bg-white, .card, .btn-ghost) {
+  background-color: #171215;
+}
+html:has(.theme-akatsuki) .bg-white\/80,
+html:has(.theme-akatsuki) .bg-white\/90 {
+  background-color: rgba(23, 18, 21, 0.9);
+}
+html:has(.theme-akatsuki) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
+  background-color: #120e10;
+  border-color: var(--color-line);
+  color: var(--color-ink);
+}
+/* Cards: a thin red edge that lights up under the mouse. */
+html:has(.theme-akatsuki) main :is(.card, .bg-white.border) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+html:has(.theme-akatsuki) main :is(.card, .bg-white.border):hover {
+  border-color: #5a2630;
+  box-shadow: 0 0 0 1px rgba(200, 16, 46, 0.15), 0 8px 24px -12px rgba(200, 16, 46, 0.35);
+}
+/* Fixed colours written right in the code. */
+html:has(.theme-akatsuki) :is(.text-\[\#0a7a42\], .text-\[\#128c4a\]) { color: #4ade80; }
+html:has(.theme-akatsuki) .text-\[\#be123c\] { color: #fb7185; }
+html:has(.theme-akatsuki) .text-\[\#7c3aed\] { color: #c4b5fd; }
+html:has(.theme-akatsuki) .text-\[\#0369a1\] { color: #7dd3fc; }
+html:has(.theme-akatsuki) :is(.bg-\[\#fff3c4\], .bg-\[\#fff8dc\]) { background-color: #33270e; }
+html:has(.theme-akatsuki) .bg-\[\#ffe4e6\] { background-color: #3a1016; }
+html:has(.theme-akatsuki) .bg-\[\#f3e8ff\] { background-color: #2a1a3d; }
+html:has(.theme-akatsuki) .bg-\[\#e0f2fe\] { background-color: #0f2433; }
+/* Sidebar: black cloak with a red lining. */
+.theme-akatsuki .aka-aside {
+  background: linear-gradient(180deg, #0a0708 0%, #120b0d 100%);
+  border-color: #2a1d21;
+  box-shadow: inset -1px 0 0 rgba(200, 16, 46, 0.25);
+}
+.theme-akatsuki nav [aria-current="page"] {
+  background: linear-gradient(90deg, rgba(200, 16, 46, 0.35), rgba(200, 16, 46, 0.08));
+  color: #fff;
+  box-shadow: inset 3px 0 0 #e0283c;
+}
+.theme-akatsuki nav a:hover svg { color: #ff5c6c; transform: rotate(-12deg); }
+.theme-akatsuki nav svg { transition: transform 0.2s, color 0.2s; }
+.theme-akatsuki main h1 {
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 24px rgba(224, 40, 60, 0.35);
+}
+@keyframes aw-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-14px) } }
+.aw-float { animation: aw-float 9s ease-in-out infinite; }
+.aw-float-slow { animation: aw-float 14s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .aw-float, .aw-float-slow { animation: none; } }

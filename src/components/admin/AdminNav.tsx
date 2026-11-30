@@ -8,6 +8,7 @@ import clsx from "clsx";
 import { Activity, Building2, CalendarClock, Home, Inbox, MessageSquare, MessagesSquare, PenSquare, Users, UserCog, Wallet } from "lucide-react";
 import { useLive } from "@/components/chat/live";
 import { loadInbox, useInbox } from "./chat/inbox";
+import { AKATSUKI_ICONS } from "./theme/akatsuki";
 
 const ITEMS = [
   { href: "/admin", label: "Главная", icon: Home },
@@ -25,7 +26,8 @@ const ITEMS = [
 /** The team's list of chats changed on the server: the counter and whoever shows the list reload. */
 const inboxChanged = () => void loadInbox(true);
 
-export function AdminNav({ owner, money, full }: { owner: boolean; money: boolean; full: boolean }) {
+export function AdminNav({ owner, money, full, theme }: { owner: boolean; money: boolean; full: boolean; theme?: "akatsuki" }) {
+  const ninja = theme === "akatsuki";
   const path = usePathname();
   // The number on «Чаты»: how many clients wait for a person. Nothing rings or pops up — the team looks here.
   const inbox = useInbox();
@@ -42,10 +44,12 @@ export function AdminNav({ owner, money, full }: { owner: boolean; money: boolea
     row.scrollLeft += el.getBoundingClientRect().left - row.getBoundingClientRect().left - (row.clientWidth - el.clientWidth) / 2;
   }, [path]);
   // Lists open with the filters they had last time (from a card or another section).
+  const StudioIcon = (ninja && AKATSUKI_ICONS["/studio"]) || PenSquare;
   const remembered: Record<string, string> = { "/admin/clients": useListQuery("/admin/clients"), "/admin/employers": useListQuery("/admin/employers") };
   return (
     <nav ref={nav} className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3 lg:pb-0">
-      {ITEMS.filter((i) => (money || !("moneyOnly" in i)) && (full || !("fullOnly" in i))).map(({ href, label, icon: Icon }) => {
+      {ITEMS.filter((i) => (money || !("moneyOnly" in i)) && (full || !("fullOnly" in i))).map(({ href, label, icon }) => {
+        const Icon = (ninja && AKATSUKI_ICONS[href]) || icon;
         const active = href === "/admin" ? path === "/admin" : path.startsWith(href);
         return (
           <Link prefetch={false}
@@ -69,7 +73,7 @@ export function AdminNav({ owner, money, full }: { owner: boolean; money: boolea
       {owner && (
         // eslint-disable-next-line @next/next/no-html-link-for-pages -- the Studio is a separate app
         <a href="/studio" className="flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-[15px] font-medium text-muted hover:bg-surface">
-          <PenSquare className="h-[18px] w-[18px]" /> Тексты сайта
+          <StudioIcon className="h-[18px] w-[18px]" /> Тексты сайта
         </a>
       )}
     </nav>

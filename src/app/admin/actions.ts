@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
   ADMIN_COOKIE,
+  ADMIN_THEMES,
   LOGIN_RE,
   isFullRole,
   isTopRole,
@@ -96,6 +97,15 @@ export async function loginAction(_prev: ActionState, fd: FormData): Promise<Act
 export async function logoutAction() {
   (await cookies()).delete(ADMIN_COOKIE);
   redirect("/admin/login");
+}
+
+/** The user switches their own admin design (only those who were given a theme see the switch). */
+export async function setThemeAction(fd: FormData) {
+  const me = await requireAdminUser();
+  const theme = String(fd.get("theme") ?? "");
+  if (!me.theme || !(ADMIN_THEMES as readonly string[]).includes(theme)) return;
+  await writeClient().patch(adminUserId(me.login)).set({ theme }).commit();
+  revalidatePath("/admin", "layout");
 }
 
 // ---------- Leads ----------
