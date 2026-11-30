@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import clsx from "clsx";
-import { ADMIN_THEMES, canPickTheme, isFullRole, isTopRole, requireAdminUser } from "@/lib/admin/session";
+import { ADMIN_THEMES, canPickTheme, isFullRole, isTopRole, requireAdminUser, themeOf } from "@/lib/admin/session";
 import { logoutAction, setThemeAction } from "../actions";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { StaffLock, StaffLockToggle } from "@/components/admin/StaffLock";
@@ -15,24 +15,25 @@ export default async function PanelLayout({ children }: { children: ReactNode })
   const me = await requireAdminUser();
   // Personal design (per person in Sanity): «Акацуки» or one of the anime designs. Only people who already
   // have a design, and the «Администратор», see the switch; everyone else keeps the usual admin.
-  const aka = me.theme === "akatsuki";
-  const anime = isAnimeTheme(me.theme) ? me.theme : undefined;
-  const kanji = THEME_INFO[me.theme ?? ""]?.kanji;
-  const themeSwitch = canPickTheme(me) ? (
+  const theme = themeOf(me);
+  const aka = theme === "akatsuki";
+  const anime = isAnimeTheme(theme) ? theme : undefined;
+  const kanji = THEME_INFO[theme ?? ""]?.kanji;
+  const themeSwitch = canPickTheme({ ...me, theme }) ? (
     <details className="group relative">
       <summary className="cursor-pointer list-none font-medium text-brand hover:underline">
-        Дизайн: {THEME_INFO[me.theme ?? "default"]?.title ?? "Обычный"} ▾
+        Дизайн: {THEME_INFO[theme ?? "default"]?.title ?? "Обычный"} ▾
       </summary>
       <div className="absolute z-50 mt-2 w-56 rounded-xl border border-line bg-white p-1.5 shadow-lg">
         {ADMIN_THEMES.map((t) => (
           <form key={t} action={setThemeAction}>
             <input type="hidden" name="theme" value={t} />
             <button
-              aria-current={(me.theme ?? "default") === t ? "true" : undefined}
+              aria-current={(theme ?? "default") === t ? "true" : undefined}
               className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[14px] text-ink hover:bg-surface aria-[current]:bg-brand-soft aria-[current]:font-semibold"
             >
               {THEME_INFO[t].title}
-              {(me.theme ?? "default") === t && <span aria-hidden>✓</span>}
+              {(theme ?? "default") === t && <span aria-hidden>✓</span>}
             </button>
           </form>
         ))}

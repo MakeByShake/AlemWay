@@ -51,6 +51,10 @@ export type AdminUser = {
   theme?: string;
 };
 export const ADMIN_THEMES = ["default", "akatsuki", "sakura", "neon", "manga", "tsukimi"] as const;
+/** Designs given to a person until they pick another one themselves (user's wish, 30 Nov 2026). */
+const START_THEME: Record<string, string> = { yera: "manga" };
+/** The design a person sees: their own choice, or the one given to them. */
+export const themeOf = (u: { login: string; theme?: string }) => u.theme ?? START_THEME[u.login];
 /** Who may switch designs: whoever already has one, and the «Администратор» (the site owner). */
 export const canPickTheme = (u: { theme?: string; role?: string }) => !!u.theme || u.role === "owner";
 export type SessionUser = Omit<AdminUser, "passwordHash">;
