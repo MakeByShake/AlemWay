@@ -100,7 +100,7 @@ export async function logoutAction() {
   redirect("/admin/login");
 }
 
-/** The user switches their own admin design (only those who were given a theme see the switch). */
+/** The user switches their own admin design (only the «Администратор» role can). */
 export async function setThemeAction(fd: FormData) {
   const me = await requireAdminUser();
   const theme = String(fd.get("theme") ?? "");
