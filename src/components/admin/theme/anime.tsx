@@ -3,7 +3,7 @@
  * and no characters from real anime. Colours are in app/admin/(panel)/anime-themes.css.
  */
 
-export const ANIME_THEMES = ["sakura", "neon", "manga", "tsukimi", "power-blood", "power-cat", "power-saw", "retro"] as const;
+export const ANIME_THEMES = ["sakura", "neon", "manga", "tsukimi", "retro"] as const;
 export type AnimeTheme = (typeof ANIME_THEMES)[number];
 export const isAnimeTheme = (t: string | undefined): t is AnimeTheme => !!t && (ANIME_THEMES as readonly string[]).includes(t);
 
@@ -17,10 +17,7 @@ export const THEME_INFO: Record<string, ThemeInfo> = {
   neon: { title: "Неон-Токио 🌃", kanji: "夜", group: "Аниме", about: "Ночной город, розовый и голубой неон", swatch: ["#07061a", "#0b0924", "#100e2c", "#ff3ea5", "#eef0ff"] },
   manga: { title: "Манга 💥", kanji: "漫", group: "Аниме", about: "Бумага, чёрная тушь, жёлтый маркер", swatch: ["#fbfaf5", "#ffffff", "#ffffff", "#111111", "#111111"] },
   tsukimi: { title: "Лунная ночь 🌙", kanji: "月", group: "Аниме", about: "Тёмно-синяя ночь, луна и звёзды", swatch: ["#0a1230", "#08102b", "#111b40", "#f2c766", "#eef1fa"] },
-  "power-blood": { title: "Пауэр: Кровавая демоница 🩸", kanji: "血", group: "Пауэр", about: "Тёмная, цвет крови, рога и янтарные глаза", swatch: ["#0f0708", "#0b0506", "#170b0d", "#e0262f", "#f7ecea"] },
-  "power-cat": { title: "Пауэр: Рожки и котик 🐾", kanji: "猫", group: "Пауэр", about: "Светлая, блонд и персик, красные рожки, лапки", swatch: ["#fff7ee", "#fde6c8", "#ffffff", "#e0364a", "#3a1f14"] },
   retro: { title: "Ретро-веб 💾", kanji: "💾", group: "Ретро", about: "Сайты 90-х: пиксели, окна как в Windows 95", swatch: ["#1b1740", "#13102e", "#f4ecd8", "#ff7a29", "#1b1740"] },
-  "power-saw": { title: "Пауэр: Бензопила ⚙", kanji: "鋸", group: "Пауэр", about: "Чёрная, оранжевая, полосы и зубья пилы", swatch: ["#121212", "#161514", "#1a1918", "#ff7a1a", "#f3efe8"] },
 };
 
 /** One five-petal sakura flower (or a single petal). */
@@ -168,89 +165,6 @@ function TsukimiBackdrop() {
 }
 
 
-/** Two curved devil horns (our own simple shape). */
-export function Horns({ className, color = "#e0262f" }: { className?: string; color?: string }) {
-  return (
-    <svg viewBox="0 0 160 80" className={className} aria-hidden>
-      <path d="M30 78C18 58 16 30 34 4c-2 22 6 44 26 64Z" fill={color} />
-      <path d="M130 78c12-20 14-48-4-74 2 22-6 44-26 64Z" fill={color} />
-      <path d="M33 12c-6 16-4 34 6 50" stroke="#fff" strokeOpacity=".25" strokeWidth="3" fill="none" strokeLinecap="round" />
-      <path d="M127 12c6 16 4 34-6 50" stroke="#fff" strokeOpacity=".25" strokeWidth="3" fill="none" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-/** Amber eye with a cross-shaped pupil. */
-function CrossEye({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 100 60" className={className} aria-hidden>
-      <path d="M4 30C22 6 78 6 96 30 78 54 22 54 4 30Z" fill="#1a0a0b" stroke="#ffb02e" strokeWidth="2.5" />
-      <circle cx="50" cy="30" r="19" fill="#ffb02e" />
-      <circle cx="50" cy="30" r="19" fill="none" stroke="#e0262f" strokeWidth="2" opacity=".6" />
-      <path d="M50 15v30M35 30h30" stroke="#1a0a0b" strokeWidth="5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-/** Blood dripping from the top edge. */
-function Drips({ className }: { className?: string }) {
-  const drips = [[40, 30], [120, 60], [190, 22], [270, 90], [350, 40], [440, 70], [520, 26], [610, 110], [700, 46], [780, 64], [870, 30], [950, 84]];
-  return (
-    <svg viewBox="0 0 1000 130" preserveAspectRatio="xMidYMin slice" className={className} aria-hidden>
-      <path d="M0 0h1000v12H0Z" fill="#a3111a" />
-      {drips.map(([x, h], i) => (
-        <g key={x} className={i % 3 === 0 ? "aw-drip" : undefined} style={{ animationDelay: `${i * 0.6}s` }}>
-          <path d={`M${x - 7} 10c2 ${h * 0.5} 4 ${h * 0.8} 7 ${h}c3-${h * 0.2} 5-${h * 0.5} 7-${h}Z`} fill="#a3111a" />
-          <circle cx={x} cy={10 + h} r="7.5" fill="#a3111a" />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-function Splat({ className, color = "#a3111a" }: { className?: string; color?: string }) {
-  return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden>
-      <path d="M50 22c10-2 14 8 22 6s12 10 6 16 4 14-4 18-6 14-16 12-14 6-20-2-16-2-14-12 0-14-6-20 6-12 12-6 16Z" fill={color} />
-      <circle cx="88" cy="20" r="4" fill={color} />
-      <circle cx="12" cy="80" r="5" fill={color} />
-      <circle cx="84" cy="86" r="3" fill={color} />
-      <circle cx="20" cy="18" r="2.5" fill={color} />
-    </svg>
-  );
-}
-
-function Paw({ className, style }: { className?: string; style?: React.CSSProperties }) {
-  return (
-    <svg viewBox="0 0 40 40" className={className} style={style} aria-hidden>
-      <ellipse cx="20" cy="27" rx="9" ry="7.5" fill="currentColor" />
-      <ellipse cx="9" cy="17" rx="3.6" ry="4.6" fill="currentColor" />
-      <ellipse cx="16" cy="11" rx="3.6" ry="4.8" fill="currentColor" />
-      <ellipse cx="24" cy="11" rx="3.6" ry="4.8" fill="currentColor" />
-      <ellipse cx="31" cy="17" rx="3.6" ry="4.6" fill="currentColor" />
-    </svg>
-  );
-}
-
-/** A chainsaw (bar with teeth and an engine block), drawn as a flat silhouette. */
-function Chainsaw({ className }: { className?: string }) {
-  const teeth = Array.from({ length: 22 }, (_, i) => 120 + i * 12);
-  return (
-    <svg viewBox="0 0 420 120" className={className} aria-hidden>
-      <rect x="110" y="40" width="300" height="40" rx="20" fill="#2a2724" stroke="#ff7a1a" strokeWidth="3" />
-      {teeth.map((x) => (
-        <g key={x}>
-          <path d={`M${x} 40l6-10 6 10Z`} fill="#ff7a1a" />
-          <path d={`M${x} 80l6 10 6-10Z`} fill="#ff7a1a" />
-        </g>
-      ))}
-      <rect x="10" y="22" width="110" height="76" rx="14" fill="#ff7a1a" />
-      <rect x="22" y="34" width="60" height="10" rx="5" fill="#121212" opacity=".6" />
-      <path d="M10 60H0" stroke="#ff7a1a" strokeWidth="8" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 /** Pixel sparkles, a ringed planet and a little old computer around the panel (90s web style). */
 function RetroBackdrop() {
   const sparks = [[4, 12], [16, 70], [9, 44], [3, 88], [96, 18], [98, 56], [94, 90], [12, 28]];
@@ -271,46 +185,6 @@ function RetroBackdrop() {
   );
 }
 
-function PowerBloodBackdrop() {
-  return (
-    <>
-      <Drips className="absolute inset-x-0 top-0 h-[90px] w-full opacity-70" />
-      <Horns className="absolute right-[3%] bottom-[2%] w-[260px] opacity-[.16] sm:w-[360px]" />
-      <CrossEye className="absolute top-[14%] right-[6%] hidden w-[120px] opacity-50 lg:block" />
-      <Splat className="absolute bottom-[18%] left-[30%] w-[120px] opacity-[.12]" />
-      <Splat className="absolute top-[40%] right-[24%] w-[70px] rotate-45 opacity-[.1]" />
-    </>
-  );
-}
-
-function PowerCatBackdrop() {
-  const trail = [[6, 88], [11, 80], [16, 74], [22, 66], [27, 60], [33, 52]];
-  return (
-    <>
-      {trail.map(([x, y], i) => (
-        <Paw key={x} className="absolute w-7 text-[#e0a26b]" style={{ left: `${x}%`, top: `${y}%`, opacity: 0.22, transform: `rotate(${20 + (i % 2) * 24}deg)` }} />
-      ))}
-      <Paw className="absolute right-[10%] bottom-[20%] w-16 rotate-12 text-[#f2b880] opacity-25" />
-      <Horns className="absolute right-[7%] bottom-[calc(5%+54px)] hidden w-[150px] -rotate-6 lg:block" color="#e0364a" />
-      <div className="absolute right-[5%] bottom-[5%] hidden -rotate-6 rounded-[22px] border-[3px] border-[#3a1f14] bg-white px-5 py-3 text-[26px] font-black text-[#e0364a] opacity-80 shadow-[4px_4px_0_#3a1f14] lg:block">
-        Я лучшая! ♥
-      </div>
-    </>
-  );
-}
-
-function PowerSawBackdrop() {
-  return (
-    <>
-      <div className="absolute inset-x-0 top-0 h-2" style={{ background: "repeating-linear-gradient(-45deg,#ff7a1a 0 14px,#121212 14px 28px)" }} />
-      <div className="absolute inset-x-0 bottom-0 h-2 opacity-60" style={{ background: "repeating-linear-gradient(-45deg,#ff7a1a 0 14px,#121212 14px 28px)" }} />
-      <Chainsaw className="absolute right-[-40px] bottom-[8%] w-[380px] -rotate-12 opacity-[.14] sm:w-[520px]" />
-      <Splat className="absolute top-[18%] right-[12%] w-[90px] opacity-[.18]" color="#c8161f" />
-      <Horns className="absolute top-[30%] right-[30%] hidden w-[120px] opacity-[.08] lg:block" color="#ff7a1a" />
-    </>
-  );
-}
-
 /** The background pictures for a design (fixed behind the panel, never catches clicks). */
 export function AnimeBackdrop({ theme }: { theme: AnimeTheme }) {
   return (
@@ -319,9 +193,6 @@ export function AnimeBackdrop({ theme }: { theme: AnimeTheme }) {
       {theme === "neon" && <NeonBackdrop />}
       {theme === "manga" && <MangaBackdrop />}
       {theme === "tsukimi" && <TsukimiBackdrop />}
-      {theme === "power-blood" && <PowerBloodBackdrop />}
-      {theme === "power-cat" && <PowerCatBackdrop />}
-      {theme === "power-saw" && <PowerSawBackdrop />}
       {theme === "retro" && <RetroBackdrop />}
     </div>
   );

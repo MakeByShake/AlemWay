@@ -46,14 +46,14 @@ export type AdminUser = {
   passwordHash: string;
   sessionVersion: number;
   createdAt?: string;
-  /** Personal admin design: "akatsuki", an anime design ("sakura", "neon", "manga", "tsukimi", "power-…") or "default".
+  /** Personal admin design: "akatsuki", an anime design ("sakura", "neon", "manga", "tsukimi", "retro") or "default".
    *  Unset = the usual design; the switch shows only for people with a design or the «Администратор» role. */
   theme?: string;
   /** Own pictures for the personal design (private files, shown only to this person). */
   pics?: ThemePic[];
 };
 export type ThemePic = { _key: string; path: string };
-export const ADMIN_THEMES = ["default", "akatsuki", "sakura", "neon", "manga", "tsukimi", "power-blood", "power-cat", "power-saw", "retro"] as const;
+export const ADMIN_THEMES = ["default", "akatsuki", "sakura", "neon", "manga", "tsukimi", "retro"] as const;
 /** Designs given to a person until they pick another one themselves (user's wish, 30 Nov 2026). */
 const START_THEME: Record<string, string> = { yera: "manga" };
 /** The design a person sees: their own choice, or the one given to them. */
