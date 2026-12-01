@@ -8,7 +8,7 @@ import { finishReviewAction, markDocAction } from "@/app/admin/actions";
 type Mark = { ok: boolean; note?: string; by?: string } | undefined;
 
 /** ✓ / ✗ for one document. ✗ asks why (quick reasons or own words). */
-export function DocMarkButtons({ id, kind, mark, reasons }: { id: string; kind: string; mark: Mark; reasons: string[] }) {
+export function DocMarkButtons({ id, kind, mark, reasons, onOk }: { id: string; kind: string; mark: Mark; reasons: string[]; onOk?: () => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [asking, setAsking] = useState(false);
@@ -18,6 +18,7 @@ export function DocMarkButtons({ id, kind, mark, reasons }: { id: string; kind: 
       await markDocAction(id, kind, ok, n);
       setAsking(false);
       router.refresh();
+      if (ok === true) onOk?.();
     });
   return (
     <div className={clsx("flex flex-col items-end gap-2", pending && "opacity-60")}>

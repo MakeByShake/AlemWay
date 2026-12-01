@@ -4,7 +4,8 @@ import { requireAdminUser } from "@/lib/admin/session";
 import { REVIEW_DOCS, REVIEW_REASONS, REVIEW_TABS, markFresh, reviewClients, tabOf, type ReviewClient, type ReviewTab } from "@/lib/admin/review";
 import { NO_UNI, uniShort } from "@/lib/admin/universities";
 import { latinName } from "@/lib/translit";
-import { DocMarkButtons, FinishReview } from "@/components/admin/ReviewMarks";
+import { FinishReview } from "@/components/admin/ReviewMarks";
+import { ReviewDocs } from "@/components/admin/ReviewDocs";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
   const uni = c ? uniShort(c.f?.uni || c.data?.uniName) : "";
 
   return (
-    <div>
+    <div className="aw-review">
       <h1 className="text-[28px] font-bold tracking-[-0.02em]">Проверка документов</h1>
       <p className="mt-1 text-[14px] text-muted">Все документы клиента на одном экране. Отметьте каждый ✓ или ✗ и нажмите «Проверено» — откроется следующий.</p>
 
@@ -142,45 +143,29 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
               </div>
             )}
 
-            <div className="mt-4 space-y-5">
-              {REVIEW_DOCS.map((d) => {
-                const file = c.files?.[d.kind];
-                if (!file?.path) {
-                  return d.required ? null : (
-                    <p key={d.kind} className="text-[14px] text-muted">
-                      {d.title}: нет (необязательно)
-                    </p>
-                  );
-                }
+            <ReviewDocs
+              key={c._id}
+              id={c._id}
+              reasons={REVIEW_REASONS}
+              docs={present.map((d) => {
+                const file = c.files![d.kind]!;
                 const mark = markFresh(c, d.kind);
-                const old = c.review?.docs?.[d.kind] && !mark;
-                const isImage = file.contentType?.startsWith("image/");
-                return (
-                  <div key={d.kind} className={clsx("card overflow-hidden", mark?.ok === true && "!border-emerald-500", mark?.ok === false && "!border-red-500")}>
-                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line p-4">
-                      <div>
-                        <h3 className="text-[17px] font-bold">{d.title}</h3>
-                        <p className="text-[13px] text-muted">
-                          загружен {new Date(file.uploadedAt).toLocaleDateString("ru-RU", { timeZone: "Asia/Almaty" })} ·{" "}
-                          <a href={fileUrl(c._id, d.kind)} target="_blank" rel="noopener noreferrer" className="text-brand hover:underline">
-                            открыть отдельно
-                          </a>
-                        </p>
-                        {old && <p className="mt-1 text-[13px] font-semibold text-orange-700">Файл загрузили заново после проверки — посмотрите ещё раз</p>}
-                        {mark?.ok === false && mark.note && <p className="mt-1 text-[14px] font-semibold text-red-700">✗ {mark.note}</p>}
-                      </div>
-                      <DocMarkButtons id={c._id} kind={d.kind} mark={mark} reasons={REVIEW_REASONS} />
-                    </div>
-                    {isImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- a private file behind the admin login
-                      <img src={fileUrl(c._id, d.kind)} alt={d.title} loading="lazy" className="mx-auto max-h-[85vh] w-auto bg-surface" />
-                    ) : (
-                      <iframe src={fileUrl(c._id, d.kind)} title={d.title} loading="lazy" className="h-[85vh] w-full bg-surface" />
-                    )}
-                  </div>
-                );
+                return {
+                  kind: d.kind,
+                  title: d.title,
+                  url: fileUrl(c._id, d.kind),
+                  isImage: Boolean(file.contentType?.startsWith("image/")),
+                  uploaded: new Date(file.uploadedAt).toLocaleDateString("ru-RU", { timeZone: "Asia/Almaty" }),
+                  mark: mark && { ok: mark.ok, note: mark.note, by: mark.by },
+                  old: Boolean(c.review?.docs?.[d.kind] && !mark),
+                };
               })}
-            </div>
+            />
+            {REVIEW_DOCS.some((d) => !d.required && !c.files?.[d.kind]?.path) && (
+              <p className="mt-3 text-[13px] text-muted">
+                Нет (необязательно): {REVIEW_DOCS.filter((d) => !d.required && !c.files?.[d.kind]?.path).map((d) => d.title).join(", ")}
+              </p>
+            )}
           </section>
         ) : (
           <p className="text-muted">Выберите клиента слева.</p>
