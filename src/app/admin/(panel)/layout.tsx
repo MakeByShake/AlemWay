@@ -8,6 +8,8 @@ import { StaffLock, StaffLockToggle } from "@/components/admin/StaffLock";
 import { AkatsukiBackdrop, AkatsukiLogo, KanjiRing, RedCloud } from "@/components/admin/theme/akatsuki";
 import { AnimeBackdrop, THEME_INFO, isAnimeTheme } from "@/components/admin/theme/anime";
 import { ThemePics } from "@/components/admin/theme/ThemePics";
+import "@fontsource/pixelify-sans/400.css";
+import "@fontsource/pixelify-sans/700.css";
 import "./anime-themes.css";
 
 export const dynamic = "force-dynamic";
