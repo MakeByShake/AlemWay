@@ -41,7 +41,11 @@ async function fillUniContacts(cab: Cabinet, ai: AiCheck) {
   const d = (cab.data ?? {}) as Record<string, string | undefined>;
   if (!f.txtfDritteTel?.trim() && d.uniPhone?.trim()) f.txtfDritteTel = d.uniPhone.trim();
   if (!f.txtfDritteEmail?.trim() && d.uniEmail?.trim()) f.txtfDritteEmail = d.uniEmail.trim();
-  if ((f.txtfDritteTel?.trim() && f.txtfDritteEmail?.trim()) || !f.txtfDritteName?.trim()) return;
+  // Filled now → no longer «missing».
+  const drop = () => {
+    ai.missing = ai.missing.filter((m) => !((f.txtfDritteTel?.trim() && /телефон вуза/i.test(m)) || (f.txtfDritteEmail?.trim() && /(email|почта) вуза/i.test(m))));
+  };
+  if ((f.txtfDritteTel?.trim() && f.txtfDritteEmail?.trim()) || !f.txtfDritteName?.trim()) return drop();
   const others = await writeClient().fetch<{ n?: string; tel?: string; mail?: string }[]>(
     `*[_type == "cabinet" && !(_id in path("drafts.**")) && _id != $id && defined(aiCheck.fields.txtfDritteName)]{"n": aiCheck.fields.txtfDritteName, "tel": aiCheck.fields.txtfDritteTel, "mail": aiCheck.fields.txtfDritteEmail}`,
     { id: cab._id }
@@ -59,6 +63,7 @@ async function fillUniContacts(cab: Cabinet, ai: AiCheck) {
     used.push(`почта ${mail}`);
   }
   if (used.length) ai.checks = [...ai.checks, `Взято из декларации другого студента этого вуза: ${used.join(", ")}`];
+  drop();
 }
 
 /**
