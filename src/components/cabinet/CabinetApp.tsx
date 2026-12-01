@@ -605,7 +605,7 @@ type DeanIssueView = { uni: string; faculty: string; group: string; reason: stri
 /** «Деканат не ставит подпись и печать?» — the client tells where and why; the team gets it in Telegram. */
 /** The university-address block: only when the site asked for it, or the client already filled something in. */
 function needUniAddress(ai: { status: string; missing: string[] } | null, data: CabinetData) {
-  const asked = ai?.status === "НЕ ГОТОВО" && ai.missing.some((m) => /адрес вуза|сайт вуза|город вуза|вуз[а]? на англ|название вуза/i.test(m));
+  const asked = ai?.status === "НЕ ГОТОВО" && ai.missing.some((m) => /адрес вуза|сайт вуза|город вуза|телефон вуза|email вуза|почт[аы] вуза|вуз[а]? на англ|название вуза/i.test(m));
   return asked || ["uniStreet", "uniHouse", "uniPostcode", "uniCity", "uniWebsite", "uniPhone", "uniEmail"].some((k) => Boolean((data as Record<string, unknown>)[k]));
 }
 

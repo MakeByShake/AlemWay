@@ -223,7 +223,7 @@ export async function teamSheetRows(base = "https://alemway.kz", part: "all" | "
     const full = [c.data?.lastName, c.data?.firstName].filter(Boolean).join(" ").trim();
     return n.split(" ").length >= 2 || !full ? n : full;
   };
-  const out: (SheetRow & { uni: string; n: number })[] = [];
+  const out: (SheetRow & { uni: string; n: number; stamped: boolean })[] = [];
   for (const c of list) {
     const name = latinName(nameOf(c));
     if (/^(бла|тест|test)(\s|$)/i.test(name)) continue;
@@ -236,6 +236,8 @@ export async function teamSheetRows(base = "https://alemway.kz", part: "all" | "
     if (part === "late" && (fitsPartner(d.breakFrom) || (step < 1 && !c.files?.declaration?.path))) continue;
     const bg = c.dean ? "#FFD8B0" : color;
     const dean = c.dean ? "❗ не ставит" : step >= 2 ? "✓ есть" : c.files?.declaration?.path ? "ждём" : "—";
+    // The file behind «Декан»: the stamped declaration, else the one waiting for the stamp.
+    const deanFile: ShareKind | undefined = c.files?.signed?.path && step >= 2 ? "signed" : c.files?.declaration?.path ? "declaration" : undefined;
     const mates = list.filter((x) => c.party && x.party === c.party && x._id !== c._id).map((x) => (x.data?.firstName || nameOf(x).split(" ").pop() || "").trim());
     let lic = (d.driverLicense ?? "").trim();
     lic = /^[BbВв]$/.test(lic) ? "B" : /^(нет|-|i)$/i.test(lic) ? "" : lic;
@@ -249,13 +251,14 @@ export async function teamSheetRows(base = "https://alemway.kz", part: "all" | "
       key,
       uni,
       n: c.number ?? 0,
+      stamped: !c.dean && step >= 2,
       cells: {
         "№": cell(String(c.number ?? "")),
         "ФИО": cell(name, { bold: true }),
         "Телефон": cell(d.phone || c.clientPhone ? `8 ${key.slice(0, 3)} ${key.slice(3, 6)} ${key.slice(6, 8)} ${key.slice(8)}` : ""),
         "Этап": cell(title),
         "Чья очередь": cell(who, who === "МЫ" ? { bold: true, color: "#1F4FD1" } : {}),
-        "Декан": cell(dean, c.dean ? { bold: true, color: "#B54708" } : {}),
+        "Декан": cell(dean, { ...(c.dean ? { bold: true, color: "#B54708" } : {}), ...(deanFile ? { link: shareUrl(base, c._id, deanFile) } : {}) }),
         "Каникулы 2027": cell(br.text, br.odd ? { bold: true, color: "#C00000" } : {}),
         "Вуз": cell(uni === NO_UNI ? "" : uni),
         "Город": cell(city),
@@ -271,7 +274,8 @@ export async function teamSheetRows(base = "https://alemway.kz", part: "all" | "
   const size = new Map<string, number>();
   for (const r of out) size.set(r.uni, (size.get(r.uni) ?? 0) + 1);
   const rank = (u: string) => (u === NO_UNI ? -1 : size.get(u)!);
-  out.sort((a, b) => rank(b.uni) - rank(a.uni) || a.uni.localeCompare(b.uni, "ru") || a.n - b.n);
+  // «После 4 июня»: those with the dean's stamp first, as one block.
+  out.sort((a, b) => (part === "late" ? Number(b.stamped) - Number(a.stamped) : 0) || rank(b.uni) - rank(a.uni) || a.uni.localeCompare(b.uni, "ru") || a.n - b.n);
   return out.map(({ key, cells }) => ({ key, cells }));
 }
 

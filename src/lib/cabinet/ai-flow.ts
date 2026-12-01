@@ -3,14 +3,14 @@ import { aiReady, runDeclarationCheck, type AiCheck } from "@/lib/ai/declaration
 import { escapeHtml, sendTelegram } from "@/lib/telegram";
 import { latinName } from "@/lib/translit";
 import { clientOverrides, saveAiDeclaration, teamOverrides, todayAlmaty } from "./declaration";
-import { cabinetAdminUrl, displayName, getCabinet, managerLine, patchCabinet, type Cabinet } from "./server";
+import { cabinetAdminUrl, displayName, getCabinet, managerLine, patchCabinet, writeClient, type Cabinet } from "./server";
 import { declarationEvent } from "@/lib/chat/server";
 
 const list = (xs: string[]) => xs.slice(0, 8).map((x) => `• ${escapeHtml(x)}`);
 
 /**
- * Fields that must be filled for the declaration to be handed out (the university's phone and email may stay empty:
- * some universities have none we can confirm). Anything empty → «НЕ ГОТОВО» and the client sees what to add.
+ * Every field of the form must be filled for the declaration to be handed out (the signature date is set when the PDF
+ * is made). Anything empty → «НЕ ГОТОВО» and the client sees what to add.
  */
 const REQUIRED: [keyof AiCheck["fields"], string][] = [
   ["txtfDritteName", "Полное официальное название вуза на английском"],
@@ -18,6 +18,8 @@ const REQUIRED: [keyof AiCheck["fields"], string][] = [
   ["txtfDritteHausNr", "Адрес вуза: номер дома"],
   ["txtfDrittePlz", "Адрес вуза: почтовый индекс"],
   ["txtfDritteOrt", "Адрес вуза: город"],
+  ["txtfDritteTel", "Телефон вуза"],
+  ["txtfDritteEmail", "Email вуза"],
   ["txtfDritteWeb", "Официальный сайт вуза"],
   ["txtfPersonVorname", "Имя латиницей (как в загранпаспорте)"],
   ["txtfPersonNachname", "Фамилия латиницей (как в загранпаспорте)"],
@@ -31,6 +33,33 @@ const REQUIRED: [keyof AiCheck["fields"], string][] = [
   ["dateStudiumFerienBis", "Конец летних каникул 2027"],
   ["txtfUnterschriftOrt", "Город вуза (место подписи)"],
 ];
+
+const uniKey = (s?: string) => (s ?? "").toLowerCase().replace(/non-?profit|n?c?jsc|ncjsc|njsc|named after|["«».,]/g, " ").replace(/\s+/g, " ").trim();
+
+async function fillUniContacts(cab: Cabinet, ai: AiCheck) {
+  const f = ai.fields;
+  const d = (cab.data ?? {}) as Record<string, string | undefined>;
+  if (!f.txtfDritteTel?.trim() && d.uniPhone?.trim()) f.txtfDritteTel = d.uniPhone.trim();
+  if (!f.txtfDritteEmail?.trim() && d.uniEmail?.trim()) f.txtfDritteEmail = d.uniEmail.trim();
+  if ((f.txtfDritteTel?.trim() && f.txtfDritteEmail?.trim()) || !f.txtfDritteName?.trim()) return;
+  const others = await writeClient().fetch<{ n?: string; tel?: string; mail?: string }[]>(
+    `*[_type == "cabinet" && !(_id in path("drafts.**")) && _id != $id && defined(aiCheck.fields.txtfDritteName)]{"n": aiCheck.fields.txtfDritteName, "tel": aiCheck.fields.txtfDritteTel, "mail": aiCheck.fields.txtfDritteEmail}`,
+    { id: cab._id }
+  );
+  const same = others.filter((o) => uniKey(o.n) === uniKey(f.txtfDritteName));
+  const used: string[] = [];
+  const tel = same.find((o) => o.tel?.trim())?.tel?.trim();
+  const mail = same.find((o) => o.mail?.trim())?.mail?.trim();
+  if (!f.txtfDritteTel?.trim() && tel) {
+    f.txtfDritteTel = tel;
+    used.push(`телефон ${tel}`);
+  }
+  if (!f.txtfDritteEmail?.trim() && mail) {
+    f.txtfDritteEmail = mail;
+    used.push(`почта ${mail}`);
+  }
+  if (used.length) ai.checks = [...ai.checks, `Взято из декларации другого студента этого вуза: ${used.join(", ")}`];
+}
 
 /**
  * AI checks the documents. Ready → the declaration is made and the client can download it.
@@ -57,6 +86,8 @@ export async function checkAndBuildDeclaration(cabId: string, by: "client" | "ma
       ai.checks = [...ai.checks, `Взято из анкеты, исправленной командой: ${changed.map(([, v]) => v).join(", ")}`];
     }
   }
+  // The university's phone / email: from the questionnaire, else from another client of the same university.
+  if (ready) await fillUniContacts(cab, ai);
   // A declaration with empty fields is never handed out: the client is told what is missing instead.
   if (ready) {
     const empty = REQUIRED.filter(([k]) => !String(ai.fields[k] ?? "").trim());
