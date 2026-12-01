@@ -18,7 +18,7 @@ export const REVIEW_DOCS: { kind: FileKind; title: string; required: boolean }[]
   { kind: "license", title: "Водительские права", required: false },
 ];
 
-export const REVIEW_REASONS = ["Фото, а не скан", "Нет печати", "Нет подписи", "Не все страницы", "Плохо читается", "Не тот документ", "Данные не совпадают", "Срок истекает"];
+export const REVIEW_REASONS = ["Фото, а не скан", "В скане палец", "Нет печати", "Нет подписи", "Не все страницы", "Плохо читается", "Не тот документ", "Данные не совпадают", "Срок истекает"];
 
 export type DocMark = { ok: boolean; note?: string; at: string; by: string };
 export type Review = { docs?: Partial<Record<FileKind, DocMark>>; doneAt?: string; doneBy?: string; result?: "ok" | "problems" };
