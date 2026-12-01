@@ -109,6 +109,17 @@ export async function setThemeAction(fd: FormData) {
   revalidatePath("/admin", "layout");
 }
 
+/** The person removes one of their own pictures from their admin design. */
+export async function removeThemePicAction(fd: FormData) {
+  const me = await requireAdminUser();
+  const key = String(fd.get("key") ?? "");
+  const pic = me.pics?.find((p) => p._key === key);
+  if (!pic) return;
+  await writeClient().patch(adminUserId(me.login)).unset([`pics[_key=="${key}"]`]).commit({ visibility: "sync" });
+  await deleteFile(pic.path);
+  revalidatePath("/admin", "layout");
+}
+
 // ---------- Leads ----------
 
 export async function updateLeadAction(fd: FormData) {

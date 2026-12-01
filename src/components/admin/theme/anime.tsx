@@ -3,18 +3,21 @@
  * and no characters from real anime. Colours are in app/admin/(panel)/anime-themes.css.
  */
 
-export const ANIME_THEMES = ["sakura", "neon", "manga", "tsukimi"] as const;
+export const ANIME_THEMES = ["sakura", "neon", "manga", "tsukimi", "retro"] as const;
 export type AnimeTheme = (typeof ANIME_THEMES)[number];
 export const isAnimeTheme = (t: string | undefined): t is AnimeTheme => !!t && (ANIME_THEMES as readonly string[]).includes(t);
 
-/** Title (with the kanji shown next to «Админка») for each design. */
-export const THEME_INFO: Record<string, { title: string; kanji?: string }> = {
-  default: { title: "Обычный" },
-  akatsuki: { title: "Акацуки ☁", kanji: "暁" },
-  sakura: { title: "Сакура 🌸", kanji: "桜" },
-  neon: { title: "Неон-Токио 🌃", kanji: "夜" },
-  manga: { title: "Манга 💥", kanji: "漫" },
-  tsukimi: { title: "Лунная ночь 🌙", kanji: "月" },
+/** Title (with the kanji shown next to «Админка»), a short line and the colours of the little preview
+ *  on the «Дизайн» page: page, menu, card, main colour, text. */
+export type ThemeInfo = { title: string; kanji?: string; about: string; group: string; swatch: [string, string, string, string, string] };
+export const THEME_INFO: Record<string, ThemeInfo> = {
+  default: { title: "Обычный", group: "Обычный", about: "Белая админка, как у всей команды", swatch: ["#f5f6fa", "#ffffff", "#ffffff", "#2340ff", "#0b0f24"] },
+  akatsuki: { title: "Акацуки ☁", kanji: "暁", group: "Аниме", about: "Чёрный плащ, красные облака", swatch: ["#0d0a0c", "#0a0708", "#171215", "#e0283c", "#f4ece8"] },
+  sakura: { title: "Сакура 🌸", kanji: "桜", group: "Аниме", about: "Светлая, розовая, падают лепестки", swatch: ["#fff6f9", "#fff0f6", "#ffffff", "#e2457f", "#3b1d2b"] },
+  neon: { title: "Неон-Токио 🌃", kanji: "夜", group: "Аниме", about: "Ночной город, розовый и голубой неон", swatch: ["#07061a", "#0b0924", "#100e2c", "#ff3ea5", "#eef0ff"] },
+  manga: { title: "Манга 💥", kanji: "漫", group: "Аниме", about: "Бумага, чёрная тушь, жёлтый маркер", swatch: ["#fbfaf5", "#ffffff", "#ffffff", "#111111", "#111111"] },
+  tsukimi: { title: "Лунная ночь 🌙", kanji: "月", group: "Аниме", about: "Тёмно-синяя ночь, луна и звёзды", swatch: ["#0a1230", "#08102b", "#111b40", "#f2c766", "#eef1fa"] },
+  retro: { title: "Ретро-веб 💾", kanji: "💾", group: "Ретро", about: "Сайты 90-х: пиксели, окна как в Windows 95", swatch: ["#1b1740", "#13102e", "#f4ecd8", "#ff7a29", "#1b1740"] },
 };
 
 /** One five-petal sakura flower (or a single petal). */
@@ -161,6 +164,27 @@ function TsukimiBackdrop() {
   );
 }
 
+
+/** Pixel sparkles, a ringed planet and a little old computer around the panel (90s web style). */
+function RetroBackdrop() {
+  const sparks = [[4, 12], [16, 70], [9, 44], [3, 88], [96, 18], [98, 56], [94, 90], [12, 28]];
+  return (
+    <>
+      {sparks.map(([x, y], i) => (
+        <svg key={i} viewBox="0 0 7 7" className="aw-twinkle absolute w-3" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 0.6}s` }} aria-hidden shapeRendering="crispEdges">
+          <path d="M3 0h1v2H3zM3 5h1v2H3zM0 3h2v1H0zM5 3h2v1H5zM2 2h3v3H2z" fill={i % 2 ? "#ff7a29" : "#2ec4b6"} />
+        </svg>
+      ))}
+      {/* Ringed planet, pixel style. */}
+      <svg viewBox="0 0 32 20" className="absolute bottom-[3%] left-[2%] hidden w-[120px] opacity-90 lg:block" shapeRendering="crispEdges" aria-hidden>
+        <path d="M11 3h10v1h2v2h1v8h-1v2h-2v1H11v-1H9v-2H8V6h1V4h2z" fill="#2ec4b6" />
+        <path d="M11 5h4v2h-4zM18 11h3v2h-3zM12 13h2v1h-2z" fill="#1f9c92" />
+        <path d="M0 11h4v1h4v1h16v-1h4v-1h4v1h-2v1h-4v1h-4v1H12v-1H8v-1H4v-1H0z" fill="#ff7a29" />
+      </svg>
+    </>
+  );
+}
+
 /** The background pictures for a design (fixed behind the panel, never catches clicks). */
 export function AnimeBackdrop({ theme }: { theme: AnimeTheme }) {
   return (
@@ -169,6 +193,7 @@ export function AnimeBackdrop({ theme }: { theme: AnimeTheme }) {
       {theme === "neon" && <NeonBackdrop />}
       {theme === "manga" && <MangaBackdrop />}
       {theme === "tsukimi" && <TsukimiBackdrop />}
+      {theme === "retro" && <RetroBackdrop />}
     </div>
   );
 }

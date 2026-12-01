@@ -229,3 +229,151 @@ html:has(.theme-manga) .bg-brand-soft { background-color: #fff27a; }
   .aw-petal, .aw-twinkle, .aw-neon { animation: none; }
   .aw-petal { display: none; }
 }
+
+/* Own pictures (uploaded on the «Дизайн» page): soft fade when the next one comes, a frame in the theme's colour. */
+@keyframes aw-pic-fade { from { opacity: 0 } }
+.aw-pic-fade { animation: aw-pic-fade 0.8s ease both; }
+@media (prefers-reduced-motion: reduce) { .aw-pic-fade { animation: none; } }
+.aw-pic-card { border: 2px solid var(--color-brand); box-shadow: 0 10px 30px -14px var(--color-brand); }
+.aw-pic-mini { border: 2px solid var(--color-brand); }
+html:has(.theme-manga) .aw-pic-card { border: 2.5px solid #111; box-shadow: 5px 5px 0 #111; border-radius: 6px; }
+
+/*
+ * «Ретро-веб» — the web of the 90s: dark pixel grid, the panel is one big Windows-95-style window,
+ * cards are small windows with a purple title bar, pixel font for titles. Colours: orange, teal, cream, deep purple.
+ */
+html:has(.theme-retro) {
+  background: #1b1740;
+  --color-brand: #e8621c;
+  --color-brand-dark: #c44f12;
+  --color-brand-soft: #ffe1c7;
+  --color-accent: #12a39a;
+  --color-accent-soft: #d3f3ef;
+  --color-ink: #1b1740;
+  --color-muted: #5d5684;
+  --color-surface: #ebe1c8;
+  --color-line: #c9bd9b;
+  --radius-card: 0px;
+  --radius-btn: 0px;
+  --aw-pixel: "Pixelify Sans", ui-monospace, monospace;
+}
+html:has(.theme-retro) body {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 24px 24px,
+    radial-gradient(900px 500px at 100% 0%, rgba(123, 92, 255, 0.25), transparent 60%),
+    #1b1740;
+  background-attachment: fixed;
+}
+/* Menu: dark, cream text, pixel font; the open section is a teal-framed button. */
+.theme-retro .anime-aside {
+  --color-ink: #f4ecd8;
+  --color-muted: #a9a0d8;
+  --color-surface: rgba(255, 255, 255, 0.07);
+  --color-brand: #ff7a29;
+  --color-line: #3a3370;
+  background: rgba(19, 16, 46, 0.82);
+  border-color: #3a3370;
+  color: #f4ecd8;
+}
+.theme-retro .anime-aside a,
+.theme-retro .anime-aside button { font-family: var(--aw-pixel); letter-spacing: 0.02em; }
+.theme-retro .anime-aside nav a { border-radius: 0; text-transform: uppercase; font-size: 15px; }
+.theme-retro nav [aria-current="page"] {
+  background: rgba(46, 196, 182, 0.12);
+  color: #2ec4b6;
+  box-shadow: inset 0 0 0 2px #2ec4b6;
+}
+.theme-retro .anime-aside nav a:hover { color: #ff7a29; }
+@media (min-width: 1024px) {
+  /* «Best viewed in 800×600» badge at the bottom of the menu. */
+  .theme-retro .anime-aside::after {
+    content: "BEST VIEWED IN\A 800×600";
+    white-space: pre;
+    display: block;
+    margin: 22px 20px 20px;
+    padding: 8px 10px;
+    border: 2px solid #7b5cff;
+    color: #c9bfff;
+    font: 12px/1.35 var(--aw-pixel);
+    letter-spacing: 0.08em;
+    text-align: center;
+  }
+}
+/* The page itself: one big window with a title bar. */
+.theme-retro main {
+  margin: 10px;
+  background: #f4ecd8;
+  border: 3px solid #0b0920;
+  border-top-width: 30px;
+  box-shadow: 6px 6px 0 #0b0920;
+}
+.theme-retro main::before {
+  content: "C:\\ALEMWAY\\ADMIN.EXE";
+  position: absolute;
+  top: -27px;
+  left: 10px;
+  color: #f4ecd8;
+  font: 15px/24px var(--aw-pixel);
+  letter-spacing: 0.08em;
+}
+.theme-retro main::after {
+  content: "_ □ ×";
+  position: absolute;
+  top: -27px;
+  right: 10px;
+  color: #f4ecd8;
+  font: 16px/24px var(--aw-pixel);
+  letter-spacing: 0.4em;
+}
+@media (min-width: 1024px) {
+  .theme-retro main { margin: 18px 18px 18px 14px; }
+}
+.theme-retro main :is(h1, h2) { font-family: var(--aw-pixel); text-transform: uppercase; letter-spacing: 0.03em; }
+.theme-retro .anime-aside > div:first-child a span { font-family: var(--aw-pixel); text-transform: uppercase; letter-spacing: 0.06em; }
+.theme-retro main h1 {
+  color: #ff7a29;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow: 3px 3px 0 #1b1740;
+}
+.theme-retro main h2 { color: #0e7c74; }
+/* Cards: small windows (purple title bar with three buttons, hard pixel shadow). */
+html:has(.theme-retro) main :is(.card, .bg-white.border.rounded-2xl) {
+  border: 3px solid #1b1740 !important;
+  border-top-width: 14px !important;
+  border-radius: 0 !important;
+  background-color: #fffaf0;
+  box-shadow: 4px 4px 0 #1b1740;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+html:has(.theme-retro) main :is(.card, .bg-white.border.rounded-2xl):hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #1b1740; }
+html:has(.theme-retro) main :is(.card, .bg-white.border.rounded-2xl):not(:is(.bg-emerald-50, .bg-blue-50, .bg-orange-50)) { border-top-color: #5b3cc4 !important; }
+html:has(.theme-retro) :is(.bg-white\/80, .bg-white\/90) { background-color: rgba(255, 250, 240, 0.92); }
+/* Small framed things (chips, counters): a plain pixel frame, no title bar. */
+html:has(.theme-retro) main .bg-white.border:is(.rounded-full, .rounded-lg) {
+  border: 2px solid #1b1740;
+  border-radius: 0;
+  box-shadow: 2px 2px 0 #1b1740;
+}
+html:has(.theme-retro) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
+  border: 2px solid #1b1740;
+  border-radius: 0;
+  background-color: #fff;
+}
+html:has(.theme-retro) :is(.btn, .btn-primary, .btn-ghost, .btn-whatsapp) {
+  border: 2px solid #1b1740;
+  box-shadow: 3px 3px 0 #1b1740;
+  font-family: var(--aw-pixel);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+html:has(.theme-retro) :is(.btn, .btn-primary, .btn-ghost, .btn-whatsapp):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1b1740; }
+html:has(.theme-retro) .rounded-full:not(img, .aw-pic-mini) { border-radius: 0; }
+/* Client rows keep their colours. */
+html:has(.theme-retro) .bg-emerald-50 .bg-brand { background-color: #16a36a; }
+html:has(.theme-retro) .bg-emerald-50 .bg-brand-soft.text-brand { background-color: #d3f5e4; color: #0d7a4c; }
+html:has(.theme-retro) .bg-blue-50 .bg-brand { background-color: #3b82f6; }
+html:has(.theme-retro) .bg-blue-50 .bg-brand-soft.text-brand { background-color: #dbe8ff; color: #1d4ed8; }
+html:has(.theme-retro) .bg-orange-50 .bg-brand { background-color: #f97316; }
+html:has(.theme-retro) .bg-orange-50 .bg-brand-soft.text-brand { background-color: #ffe4cc; color: #c2410c; }
