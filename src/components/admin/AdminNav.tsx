@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useListQuery } from "./ListMemory";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { Activity, Building2, CalendarClock, Home, Inbox, MessageSquare, MessagesSquare, Palette, PenSquare, Users, UserCog, Wallet } from "lucide-react";
+import { Activity, Building2, CalendarClock, FileCheck2, Home, Inbox, MessageSquare, MessagesSquare, Palette, PenSquare, Users, UserCog, Wallet } from "lucide-react";
 import { useLive } from "@/components/chat/live";
 import { loadInbox, useInbox } from "./chat/inbox";
 import { AKATSUKI_ICONS } from "./theme/akatsuki";
@@ -14,6 +14,7 @@ const ITEMS = [
   { href: "/admin", label: "Главная", icon: Home },
   { href: "/admin/leads", label: "Заявки", icon: Inbox },
   { href: "/admin/clients", label: "Клиенты", icon: Users },
+  { href: "/admin/review", label: "Проверка", icon: FileCheck2, fullOnly: true },
   { href: "/admin/chats", label: "Чаты", icon: MessagesSquare },
   { href: "/admin/employers", label: "Работодатели", icon: Building2 },
   { href: "/admin/consultations", label: "Консультации", icon: CalendarClock },

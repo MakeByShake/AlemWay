@@ -40,6 +40,7 @@ import { removePayment, removeReceipt, setPaymentStatus, updatePayment } from "@
 import { setAiBalance } from "@/lib/ai/usage";
 import { CONSULTATION_STATUSES } from "@/lib/consultation";
 import { logActivity } from "@/lib/admin/activity";
+import { REVIEW_DOCS, markFresh, reviewClients, tabOf } from "@/lib/admin/review";
 
 const statusTitle = (v?: string) => CABINET_STATUSES.find((x) => x.value === v)?.title ?? v ?? "";
 
@@ -961,4 +962,35 @@ export async function setConsultantAction(fd: FormData) {
   revalidatePath("/admin/team");
   revalidatePath("/ru/consultation");
   revalidatePath("/kk/consultation");
+}
+
+// ---------- «Проверка документов» ----------
+
+/** One document of a client marked by hand: ok, a problem (with a note), or the mark removed (ok = null). */
+export async function markDocAction(id: string, kind: string, ok: boolean | null, note = "") {
+  const me = await requireAdminUser({ full: true });
+  if (!id.startsWith("cabinets.") || !REVIEW_DOCS.some((d) => d.kind === kind)) return;
+  const patch = writeClient().patch(id).setIfMissing({ review: {} }).setIfMissing({ "review.docs": {} });
+  if (ok === null) await patch.unset([`review.docs.${kind}`]).commit();
+  else await patch.set({ [`review.docs.${kind}`]: { ok, note: note.trim().slice(0, 300), at: new Date().toISOString(), by: me.name } }).commit();
+  revalidatePath("/admin/review");
+}
+
+/** The client is checked: result «ok» or «problems» (a document marked ✗ or a required one missing). Returns the next client to check. */
+export async function finishReviewAction(id: string): Promise<string | null> {
+  const me = await requireAdminUser({ full: true });
+  if (!id.startsWith("cabinets.")) return null;
+  const all = await reviewClients();
+  const c = all.find((x) => x._id === id);
+  if (!c) return null;
+  const bad = REVIEW_DOCS.filter((d) => (c.files?.[d.kind]?.path ? markFresh(c, d.kind)?.ok === false : d.required)).map((d) =>
+    c.files?.[d.kind]?.path ? `${d.title}${markFresh(c, d.kind)?.note ? ` (${markFresh(c, d.kind)!.note})` : ""}` : `нет: ${d.title}`
+  );
+  const result = bad.length ? "problems" : "ok";
+  await writeClient().patch(id).setIfMissing({ review: {} }).set({ "review.doneAt": new Date().toISOString(), "review.doneBy": me.name, "review.result": result }).commit();
+  await logActivity(me, "review", result === "ok" ? "проверил(а) все документы — всё верно" : `проверил(а) документы — проблемы: ${bad.join("; ")}`, c);
+  revalidatePath("/admin/review");
+  const i = all.findIndex((x) => x._id === id);
+  const next = [...all.slice(i + 1), ...all.slice(0, i)].find((x) => tabOf(x) === "todo");
+  return next?._id ?? null;
 }

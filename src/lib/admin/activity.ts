@@ -25,7 +25,8 @@ export type ActivityKind =
   | "consultation"
   | "companions"
   | "employer"
-  | "deadline";
+  | "deadline"
+  | "review";
 
 export const ACTIVITY_ICONS: Record<ActivityKind, string> = {
   client_created: "🆕",
@@ -45,6 +46,7 @@ export const ACTIVITY_ICONS: Record<ActivityKind, string> = {
   companions: "👥",
   employer: "🏢",
   deadline: "⏰",
+  review: "🔍",
 };
 
 export type Activity = {

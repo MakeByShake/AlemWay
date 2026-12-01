@@ -41,6 +41,14 @@ const nextConfig: NextConfig = {
       // so it only gets the anti-framing rule plus the common headers above.
       { source: "/((?!studio|api/admin/cabinet/file|api/admin/cabinet/receipt|api/admin/chat/file).*)", headers: [{ key: "Content-Security-Policy", value: siteCsp }] },
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Cache-Control", value: "no-store" }] },
+      // «Проверка документов» shows client files inside the admin page: framing allowed, but only by our own site.
+      {
+        source: "/api/admin/cabinet/file",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
       { source: "/pitch/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       {
         source: "/studio/:path*",
