@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import clsx from "clsx";
 import { finishReviewAction, markDocAction } from "@/app/admin/actions";
 
+/** Files the client uploads: a ✗ on them is shown in the client's cabinet. */
+const CLIENT_KINDS = ["passport", "enrollment", "calendar", "license", "signed"];
+
 type Mark = { ok: boolean; note?: string; by?: string } | undefined;
 
 /** ✓ / ✗ for one document. ✗ asks why (quick reasons or own words). */
@@ -50,6 +53,7 @@ export function DocMarkButtons({ id, kind, mark, reasons, onOk }: { id: string; 
               </button>
             ))}
           </div>
+          {CLIENT_KINDS.includes(kind) && <p className="mt-2 text-[12.5px] text-red-700">Клиент увидит эту причину в кабинете и сможет загрузить новый файл.</p>}
           <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Что не так (можно своими словами)" className="field mt-2 !py-2 text-[14px]" />
           <button type="button" disabled={pending || !note.trim()} onClick={() => save(false, note)} className="btn mt-2 min-h-9 bg-red-600 px-4 text-[14px] text-white hover:bg-red-700">
             Сохранить проблему

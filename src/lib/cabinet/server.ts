@@ -72,6 +72,8 @@ export type Cabinet = {
   /** Payment plan: parts with due dates (prepayment, rest, debt…). */
   plan?: PlanItem[];
   aiCheck?: AiCheck;
+  /** Team's document check («Проверка» in the admin): ✓ / ✗ with a reason per file. */
+  review?: { docs?: Partial<Record<FileKind, { ok: boolean; note?: string; at: string; by?: string }>>; doneAt?: string; doneBy?: string; result?: "ok" | "problems" };
   /** Questionnaire fields the team corrected in the admin: they win over the documents in the declaration. */
   teamEdited?: string[];
   /** Old client moved to the new form (06/2026): the questionnaire was reset and must be filled in again. */
@@ -92,7 +94,7 @@ export type Cabinet = {
 };
 
 const PROJECTION = `{_id, number, group, _rev, service, status, clientName, clientPhone, data, files, declarationDate, submittedAt, signedAt,
-  zavReceivedAt, employer, employerName, workCity, workPosition, workFrom, workTo, clientMessage, ketaValidUntil, manager, managerName, seller, sellerName, party, teamEdited, deanIssue, reform, reformAt, archivedFiles, deadline, enrollmentAnyLang, noEnrollment, contacts, price, discount, discountNote, plan, payments, aiCheck}`;
+  zavReceivedAt, employer, employerName, workCity, workPosition, workFrom, workTo, clientMessage, ketaValidUntil, manager, managerName, seller, sellerName, party, teamEdited, deanIssue, reform, reformAt, archivedFiles, deadline, enrollmentAnyLang, noEnrollment, contacts, price, discount, discountNote, plan, payments, aiCheck, review}`;
 
 export function writeClient(): SanityClient {
   const c = getWriteClient();

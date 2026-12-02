@@ -2,12 +2,28 @@
 import { SERVICE_FILES, serviceOf, type UploadKind } from "./fields";
 import type { Cabinet } from "./server";
 
-type Rules = Pick<Cabinet, "service" | "status" | "files">;
+type Rules = Pick<Cabinet, "service" | "status" | "files"> & { review?: Cabinet["review"] };
+
+/**
+ * Files the team marked ✗ in «Проверка» and the client has not replaced since: the client sees why and uploads a new one
+ * (at any stage until the trip). A new upload makes the mark old, so the file goes back to «проверить».
+ */
+export function fixesToDo(cab: Rules): { kind: UploadKind; note: string }[] {
+  if (serviceOf(cab.service) !== "ferienjob" || cab.status === "done") return [];
+  return SERVICE_FILES.ferienjob.client.flatMap((kind) => {
+    const m = cab.review?.docs?.[kind];
+    const f = cab.files?.[kind];
+    if (!m || m.ok || (f?.uploadedAt && m.at < f.uploadedAt)) return [];
+    return [{ kind, note: m.note ?? "" }];
+  });
+}
 
 /** Why the client can't upload, replace or delete this file now; null = allowed. */
 export function lockReason(cab: Rules, kind: UploadKind, deleting = false): string | null {
   const service = serviceOf(cab.service);
   const status = cab.status ?? "waiting_data";
+  // The team asked to redo this file: a new one is welcome whatever the stage.
+  if (!deleting && fixesToDo(cab).some((x) => x.kind === kind)) return null;
   if (service === "keta") return status !== "waiting_data" ? "locked" : null;
   if (kind === "signed" || kind === "signed2") {
     // Signed scans (2 copies): after the declaration exists, and can be replaced until ZAV arrives.

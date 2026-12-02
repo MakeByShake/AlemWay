@@ -58,6 +58,8 @@ export type CabinetView = {
   status: CabinetStatus;
   data: CabinetData;
   files: Record<FileKind, FileMeta>;
+  /** Files the team marked «переделать» on the check, with the reason; the client uploads new ones. */
+  fixes: { kind: UploadKind; note: string }[];
   declarationDate: string | null;
   /** Old client moved to the new form 06/2026: fills the questionnaire again. */
   reform: boolean;
@@ -250,7 +252,7 @@ export function CabinetApp({ view, locale }: { view: CabinetView; locale: Cabine
       const json = (await res.json().catch(() => ({}))) as { file?: FileMeta; error?: string };
       if (res.ok && json.file) {
         setFiles((f) => ({ ...f, [kind]: json.file! }));
-        if (kind === "signed" || kind === "signed2") router.refresh();
+        if (kind === "signed" || kind === "signed2" || view.fixes.some((x) => x.kind === kind)) router.refresh();
       } else {
         setNotice({
           tone: "err",
@@ -378,6 +380,30 @@ export function CabinetApp({ view, locale }: { view: CabinetView; locale: Cabine
           </div>
         )}
 
+        {view.fixes.length > 0 && (
+          <div className="card mt-6 border-2 border-red-300 p-5 sm:p-7">
+            <h2 className="flex items-center gap-2 text-[22px] font-bold text-red-700">
+              <AlertCircle className="h-6 w-6 shrink-0" /> {t.fixTitle}
+            </h2>
+            <p className="mt-2 text-[15px] leading-relaxed text-muted">{t.fixText}</p>
+            <div className="mt-4 space-y-3">
+              {view.fixes.map((x) => (
+                <div key={x.kind}>
+                  <FileRow
+                    label={FILE_LABELS[x.kind][locale]}
+                    hint={x.note ? `${t.fixWhy}: ${x.note}` : undefined}
+                    status={t.fixNeeded}
+                    meta={null}
+                    busy={busy === x.kind}
+                    t={t}
+                    buttonText={t.fixUpload}
+                    onPick={(f) => upload(x.kind, f)}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {view.reform && view.status === "waiting_data" && <Banner tone="warn" title={t.reformTitle} text={t.reformText} />}
         {view.status === "done" && !keta && <Banner title={t.doneTitle} text={t.doneText} />}
         {view.status === "keta_applying" && <Banner tone="wait" title={t.ketaApplyingTitle} text={t.ketaApplyingText} />}
@@ -946,9 +972,12 @@ function FileRow({
   buttonText,
   onPick,
   onDelete,
+  status,
 }: {
   label: string;
   hint?: string;
+  /** Replaces «Загружено / Не загружено» (e.g. «нужно заменить»). */
+  status?: string;
   meta: FileMeta;
   busy: boolean;
   t: T;
@@ -964,8 +993,10 @@ function FileRow({
       <div className="flex-1">
         <p className="text-[15px] font-semibold">{label}</p>
         {hint && <p className="mt-0.5 text-[13px] leading-snug text-muted">{hint}</p>}
-        <p className={clsx("mt-0.5 flex items-center gap-1.5 text-[13px]", meta ? "text-accent" : "text-muted")}>
-          {meta ? (
+        <p className={clsx("mt-0.5 flex items-center gap-1.5 text-[13px]", status ? "font-semibold text-red-700" : meta ? "text-accent" : "text-muted")}>
+          {status ? (
+            status
+          ) : meta ? (
             <>
               <CheckCircle2 className="h-4 w-4" /> {t.uploaded} · {Math.max(1, Math.round(meta.size / 1024))} КБ
             </>

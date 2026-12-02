@@ -3,6 +3,7 @@ import { setRequestLocale } from "next-intl/server";
 import { CABINET_SUPPORT_WHATSAPP, currentCabinet, displayName } from "@/lib/cabinet/server";
 import { CABINET_TEXT, cabinetLocale } from "@/lib/cabinet/i18n";
 import { FILE_KINDS, serviceOf } from "@/lib/cabinet/fields";
+import { fixesToDo } from "@/lib/cabinet/upload-rules";
 import { CabinetApp, type CabinetView } from "@/components/cabinet/CabinetApp";
 import { ChatEntry } from "@/components/cabinet/ChatEntry";
 import { getChat } from "@/lib/chat/server";
@@ -53,6 +54,7 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
     status: cab.status ?? "waiting_data",
     data: cab.data ?? {},
     files,
+    fixes: fixesToDo(cab),
     declarationDate: cab.declarationDate ?? null,
     reform: Boolean(cab.reform),
     noEnrollment: Boolean(cab.noEnrollment),

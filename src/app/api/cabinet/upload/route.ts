@@ -1,8 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isSameOrigin } from "@/lib/http";
-import { SERVICE_FILES, UPLOAD_KINDS, serviceOf, type UploadKind } from "@/lib/cabinet/fields";
-import { currentCabinet, patchCabinet } from "@/lib/cabinet/server";
-import { lockReason } from "@/lib/cabinet/upload-rules";
+import { FILE_LABELS, SERVICE_FILES, UPLOAD_KINDS, serviceOf, type UploadKind } from "@/lib/cabinet/fields";
+import { currentCabinet, displayName, managerLine, patchCabinet } from "@/lib/cabinet/server";
+import { fixesToDo, lockReason } from "@/lib/cabinet/upload-rules";
+import { escapeHtml, sendTelegram } from "@/lib/telegram";
+import { siteUrl } from "@/lib/i18n-content";
 import { deleteFile } from "@/lib/cabinet/storage";
 import { readUpload, storeCabinetFile } from "@/lib/cabinet/uploads";
 
@@ -35,6 +37,21 @@ export async function POST(req: NextRequest) {
   // The signed declaration is only stored here; the client then presses «Отправить декларацию с печатью».
   await patchCabinet(cab._id, { [`files.${kind}`]: file });
   await cleanup();
+
+  // The team asked to redo this file in «Проверка»: tell them the new one is in.
+  const fix = fixesToDo(cab).find((x) => x.kind === kind);
+  if (fix) {
+    await sendTelegram([
+      "<b>🔁 Клиент заменил документ после проверки</b>",
+      "",
+      `<b>Клиент:</b> ${escapeHtml(displayName(cab))}`,
+      managerLine(cab),
+      `<b>Документ:</b> ${escapeHtml(FILE_LABELS[kind].ru)}`,
+      fix.note && `<b>Было:</b> ${escapeHtml(fix.note)}`,
+      "",
+      `🔍 <a href="${siteUrl()}/admin/review?id=${encodeURIComponent(cab._id)}">Проверить ещё раз</a>`,
+    ]).catch(() => null);
+  }
 
   return NextResponse.json({ ok: true, file: { name: file.name, size: file.size, uploadedAt: file.uploadedAt } });
 }
