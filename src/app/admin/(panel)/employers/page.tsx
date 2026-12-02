@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { RememberListQuery } from "@/components/admin/ListMemory";
@@ -63,7 +64,7 @@ export default async function EmployersPage({ searchParams }: { searchParams: Pr
         </details>
       )}
 
-      <form className="mb-5 flex flex-wrap gap-2" action="/admin/employers">
+      <Form prefetch={false} className="mb-5 flex flex-wrap gap-2" action="/admin/employers">
         <input name="q" defaultValue={q} placeholder="Поиск: название, город, контакт, телефон" className="field min-w-[220px] flex-1" />
         <select name="industry" defaultValue={industry} className="field w-full sm:w-auto sm:max-w-[240px]">
           <option value="">Все сферы</option>
@@ -82,7 +83,7 @@ export default async function EmployersPage({ searchParams }: { searchParams: Pr
           ))}
         </select>
         <button className="btn-ghost">Найти</button>
-      </form>
+      </Form>
 
       {rows.length === 0 ? (
         <Empty>{q || status || industry ? "Никого не найдено" : "Работодателей пока нет — добавьте первого"}</Empty>

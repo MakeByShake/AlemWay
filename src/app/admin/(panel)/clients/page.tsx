@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { RememberListQuery } from "@/components/admin/ListMemory";
@@ -101,7 +102,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
         <NewClientForm full={owner} isOwner={owner} me={me.login} members={managers} unis={clientUnis} />
       </details>
 
-      <form className="mb-5 flex flex-wrap gap-2" action="/admin/clients">
+      <Form prefetch={false} className="mb-5 flex flex-wrap gap-2" action="/admin/clients">
         {group && <input type="hidden" name="group" value={group} />}
         <input name="q" defaultValue={q} placeholder="Поиск: имя, телефон или №" className="field min-w-[220px] flex-1" />
         <select name="service" defaultValue={service} className="field w-full sm:w-auto sm:max-w-[240px]">
@@ -153,7 +154,7 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           ))}
         </select>
         <button className="btn-ghost">Найти</button>
-      </form>
+      </Form>
 
       <div className="mb-4 flex flex-wrap items-center gap-2 text-[13.5px]">
         <Link

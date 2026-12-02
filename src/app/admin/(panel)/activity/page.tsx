@@ -1,3 +1,4 @@
+import Form from "next/form";
 import Link from "next/link";
 import clsx from "clsx";
 import { ROLE_TITLES, isTopRole, requireAdminUser } from "@/lib/admin/session";
@@ -73,7 +74,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
             {p.title}
           </Link>
         ))}
-        <form action="/admin/activity" className="flex items-center gap-2">
+        <Form prefetch={false} action="/admin/activity" className="flex items-center gap-2">
           <input
             type="date"
             name="date"
@@ -85,7 +86,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
           <button type="submit" className="rounded-full border border-line bg-white px-3.5 py-1.5 text-[14px] font-medium hover:border-brand">
             📅 Показать день
           </button>
-        </form>
+        </Form>
         <a
           href={day ? `/admin/export/activity?date=${day}` : `/admin/export/activity?period=${period}`}
           download
