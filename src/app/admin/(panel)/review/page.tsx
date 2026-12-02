@@ -55,7 +55,12 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="aw-review">
-      <h1 className="text-[28px] font-bold tracking-[-0.02em]">Проверка документов</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-[28px] font-bold tracking-[-0.02em]">Проверка документов</h1>
+        <Link prefetch={false} href={`/admin/review/feed?tab=${tab}`} className="btn-primary min-h-10 px-4 text-[14px]">
+          📜 Лента: все документы разом
+        </Link>
+      </div>
       <p className="mt-1 text-[14px] text-muted">Все документы клиента на одном экране. Отметьте каждый ✓ или ✗ и нажмите «Проверено» — откроется следующий.</p>
 
       <div className="mt-5 flex flex-wrap gap-2 border-b border-line">
