@@ -20,5 +20,8 @@ export async function GET(req: NextRequest) {
   // view=ready / view=pending: partner tabs «Клиенты» (stamped) and «Ожидаются» (not stamped yet) — the v=6 script.
   const partner = view === "team" || view === "late" || view === "dean" ? null : await sheetRows(base, view === "ready" || view === "pending" ? view : "all");
   const rows = view === "team" || view === "late" ? await teamSheetRows(base, view === "late" ? "late" : "all") : view === "dean" ? await deanSheetRows() : partner!.rows;
-  return NextResponse.json({ ok: true, at: new Date().toISOString(), rows, ...(partner ? { remove: partner.remove } : {}) }, { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
+  // «Клиенты» (view=ready) only adds and updates: rows the team typed in by hand are never wiped, even for our own clients.
+  // «Ожидаются» (view=pending) still drops students who got the stamp — they move to «Клиенты».
+  const remove = partner && view !== "ready" ? partner.remove : partner ? [] : undefined;
+  return NextResponse.json({ ok: true, at: new Date().toISOString(), rows, ...(remove ? { remove } : {}) }, { headers: { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" } });
 }
