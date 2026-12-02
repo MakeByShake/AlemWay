@@ -8,7 +8,7 @@
  */
 
 /* ---------- Shared for the two dark designs ---------- */
-html:has(:is(.theme-neon, .theme-tsukimi)) {
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) {
   color-scheme: dark;
   --color-red-50: #3a1016;
   --color-red-100: #4a141c;
@@ -34,28 +34,28 @@ html:has(:is(.theme-neon, .theme-tsukimi)) {
   --color-warn: #f5c35b;
   --color-warn-soft: #33270e;
 }
-html:has(:is(.theme-neon, .theme-tsukimi)) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
   background-color: rgba(0, 0, 0, 0.25);
   border-color: var(--color-line);
   color: var(--color-ink);
 }
-html:has(:is(.theme-neon, .theme-tsukimi)) :is(.text-\[\#0a7a42\], .text-\[\#128c4a\]) { color: #4ade80; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .text-\[\#be123c\] { color: #fb7185; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .text-\[\#7c3aed\] { color: #c4b5fd; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .text-\[\#0369a1\] { color: #7dd3fc; }
-html:has(:is(.theme-neon, .theme-tsukimi)) :is(.bg-\[\#fff3c4\], .bg-\[\#fff8dc\]) { background-color: #33270e; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-\[\#ffe4e6\] { background-color: #3a1016; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-\[\#f3e8ff\] { background-color: #2a1a3d; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-\[\#e0f2fe\] { background-color: #0f2433; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-emerald-50 .bg-brand { background-color: #34d399; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-emerald-50 .bg-brand-soft.text-brand { background-color: rgba(52, 211, 153, 0.14); color: #6ee7b7; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-blue-50 .bg-brand { background-color: #60a5fa; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-blue-50 .bg-brand-soft.text-brand { background-color: rgba(96, 165, 250, 0.15); color: #93c5fd; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-orange-50 .bg-brand { background-color: #fb923c; }
-html:has(:is(.theme-neon, .theme-tsukimi)) .bg-orange-50 .bg-brand-soft.text-brand { background-color: rgba(251, 146, 60, 0.15); color: #fdba74; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) :is(.text-\[\#0a7a42\], .text-\[\#128c4a\]) { color: #4ade80; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .text-\[\#be123c\] { color: #fb7185; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .text-\[\#7c3aed\] { color: #c4b5fd; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .text-\[\#0369a1\] { color: #7dd3fc; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) :is(.bg-\[\#fff3c4\], .bg-\[\#fff8dc\]) { background-color: #33270e; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .bg-\[\#ffe4e6\] { background-color: #3a1016; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .bg-\[\#f3e8ff\] { background-color: #2a1a3d; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .bg-\[\#e0f2fe\] { background-color: #0f2433; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .bg-emerald-50 .bg-brand { background-color: #34d399; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .bg-emerald-50 .bg-brand-soft.text-brand { background-color: rgba(52, 211, 153, 0.14); color: #6ee7b7; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .bg-blue-50 .bg-brand { background-color: #60a5fa; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .bg-blue-50 .bg-brand-soft.text-brand { background-color: rgba(96, 165, 250, 0.15); color: #93c5fd; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .bg-orange-50 .bg-brand { background-color: #fb923c; }
+html:is([data-aw-theme="neon"], [data-aw-theme="tsukimi"]) .bg-orange-50 .bg-brand-soft.text-brand { background-color: rgba(251, 146, 60, 0.15); color: #fdba74; }
 
 /* ---------- «Неон-Токио» ---------- */
-html:has(.theme-neon) {
+html[data-aw-theme="neon"] {
   background: #07061a;
   --color-brand: #ff3ea5;
   --color-brand-dark: #e01f88;
@@ -67,18 +67,18 @@ html:has(.theme-neon) {
   --color-surface: #141238;
   --color-line: #2c2960;
 }
-html:has(.theme-neon) body {
+html[data-aw-theme="neon"] body {
   background:
     radial-gradient(900px 500px at 100% 0%, rgba(255, 62, 165, 0.18), transparent 60%),
     radial-gradient(900px 500px at 0% 100%, rgba(34, 230, 255, 0.14), transparent 60%),
     #07061a;
-  background-attachment: fixed;
+  /* no «fixed»: it repainted the whole screen on every scroll */
 }
-html:has(.theme-neon) :is(.bg-white, .card, .btn-ghost) { background-color: #100e2c; }
-html:has(.theme-neon) :is(.bg-white\/80, .bg-white\/90) { background-color: rgba(16, 14, 44, 0.9); }
-html:has(.theme-neon) .bg-emerald-50 { background-color: #0b2420; }
-html:has(.theme-neon) main :is(.card, .bg-white.border) { transition: border-color 0.15s, box-shadow 0.15s; }
-html:has(.theme-neon) main :is(.card, .bg-white.border):hover {
+html[data-aw-theme="neon"] :is(.bg-white, .card, .btn-ghost) { background-color: #100e2c; }
+html[data-aw-theme="neon"] :is(.bg-white\/80, .bg-white\/90) { background-color: rgba(16, 14, 44, 0.9); }
+html[data-aw-theme="neon"] .bg-emerald-50 { background-color: #0b2420; }
+html[data-aw-theme="neon"] main :is(.card, .bg-white.border) { transition: border-color 0.15s, box-shadow 0.15s; }
+html[data-aw-theme="neon"] main :is(.card, .bg-white.border):hover {
   border-color: #ff3ea5;
   box-shadow: 0 0 0 1px rgba(255, 62, 165, 0.35), 0 0 22px -4px rgba(255, 62, 165, 0.45), 0 0 40px -12px rgba(34, 230, 255, 0.35);
 }
@@ -98,7 +98,7 @@ html:has(.theme-neon) main :is(.card, .bg-white.border):hover {
 }
 
 /* ---------- «Лунная ночь» ---------- */
-html:has(.theme-tsukimi) {
+html[data-aw-theme="tsukimi"] {
   background: #0a1230;
   --color-brand: #f2c766;
   --color-brand-dark: #d9a93f;
@@ -110,17 +110,17 @@ html:has(.theme-tsukimi) {
   --color-surface: #16214a;
   --color-line: #26335f;
 }
-html:has(.theme-tsukimi) body {
+html[data-aw-theme="tsukimi"] body {
   background:
     radial-gradient(700px 420px at 88% 6%, rgba(242, 199, 102, 0.16), transparent 60%),
     linear-gradient(180deg, #0a1230 0%, #0d1838 60%, #101c42 100%);
-  background-attachment: fixed;
+  /* no «fixed»: it repainted the whole screen on every scroll */
 }
-html:has(.theme-tsukimi) :is(.bg-white, .card, .btn-ghost) { background-color: #111b40; }
-html:has(.theme-tsukimi) :is(.bg-white\/80, .bg-white\/90) { background-color: rgba(17, 27, 64, 0.9); }
-html:has(.theme-tsukimi) .bg-emerald-50 { background-color: #0f2626; }
-html:has(.theme-tsukimi) .bg-brand { color: #1a1405; }
-html:has(.theme-tsukimi) main :is(.card, .bg-white.border):hover {
+html[data-aw-theme="tsukimi"] :is(.bg-white, .card, .btn-ghost) { background-color: #111b40; }
+html[data-aw-theme="tsukimi"] :is(.bg-white\/80, .bg-white\/90) { background-color: rgba(17, 27, 64, 0.9); }
+html[data-aw-theme="tsukimi"] .bg-emerald-50 { background-color: #0f2626; }
+html[data-aw-theme="tsukimi"] .bg-brand { color: #1a1405; }
+html[data-aw-theme="tsukimi"] main :is(.card, .bg-white.border):hover {
   border-color: #4a5a8f;
   box-shadow: 0 10px 30px -16px rgba(242, 199, 102, 0.45);
 }
@@ -136,7 +136,7 @@ html:has(.theme-tsukimi) main :is(.card, .bg-white.border):hover {
 .theme-tsukimi main h1 { text-shadow: 0 0 26px rgba(242, 199, 102, 0.35); }
 
 /* ---------- «Сакура» (light) ---------- */
-html:has(.theme-sakura) {
+html[data-aw-theme="sakura"] {
   background: #fff6f9;
   --color-brand: #e2457f;
   --color-brand-dark: #c42f66;
@@ -147,16 +147,16 @@ html:has(.theme-sakura) {
   --color-surface: #fff0f5;
   --color-line: #f6d6e2;
 }
-html:has(.theme-sakura) body {
+html[data-aw-theme="sakura"] body {
   background:
     radial-gradient(800px 420px at 100% 0%, rgba(255, 183, 206, 0.45), transparent 60%),
     radial-gradient(700px 420px at 0% 100%, rgba(255, 214, 228, 0.6), transparent 60%),
     #fff6f9;
-  background-attachment: fixed;
+  /* no «fixed»: it repainted the whole screen on every scroll */
 }
-html:has(.theme-sakura) :is(.bg-white, .card) { background-color: rgba(255, 255, 255, 0.86); }
-html:has(.theme-sakura) main :is(.card, .bg-white.border) { border-radius: 20px; transition: box-shadow 0.2s, transform 0.2s; }
-html:has(.theme-sakura) main :is(.card, .bg-white.border):hover { box-shadow: 0 12px 28px -18px rgba(226, 69, 127, 0.55); }
+html[data-aw-theme="sakura"] :is(.bg-white, .card) { background-color: rgba(255, 255, 255, 0.86); }
+html[data-aw-theme="sakura"] main :is(.card, .bg-white.border) { border-radius: 20px; transition: box-shadow 0.2s, transform 0.2s; }
+html[data-aw-theme="sakura"] main :is(.card, .bg-white.border):hover { box-shadow: 0 12px 28px -18px rgba(226, 69, 127, 0.55); }
 .theme-sakura .anime-aside {
   background: linear-gradient(180deg, #fff 0%, #fff0f6 100%);
   border-color: #f6d6e2;
@@ -168,7 +168,7 @@ html:has(.theme-sakura) main :is(.card, .bg-white.border):hover { box-shadow: 0 
 }
 
 /* ---------- «Манга» (light, black ink) ---------- */
-html:has(.theme-manga) {
+html[data-aw-theme="manga"] {
   background: #fbfaf5;
   --color-brand: #111111;
   --color-brand-dark: #000000;
@@ -180,22 +180,22 @@ html:has(.theme-manga) {
   --color-line: #cfcbbd;
   --radius-card: 6px;
 }
-html:has(.theme-manga) body {
+html[data-aw-theme="manga"] body {
   background-color: #fbfaf5;
   background-image: radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1.3px);
   background-size: 9px 9px;
-  background-attachment: fixed;
+  /* no «fixed»: it repainted the whole screen on every scroll */
 }
-html:has(.theme-manga) :is(.bg-white, .card) { background-color: #ffffff; }
-html:has(.theme-manga) main :is(.card, .bg-white.border) {
+html[data-aw-theme="manga"] :is(.bg-white, .card) { background-color: #ffffff; }
+html[data-aw-theme="manga"] main :is(.card, .bg-white.border) {
   border: 2.5px solid #111 !important;
   border-radius: 6px;
   box-shadow: 5px 5px 0 #111;
   transition: transform 0.12s, box-shadow 0.12s;
 }
-html:has(.theme-manga) main :is(.card, .bg-white.border):hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #111; }
-html:has(.theme-manga) .text-brand { color: #111; }
-html:has(.theme-manga) .bg-brand-soft { background-color: #fff27a; }
+html[data-aw-theme="manga"] main :is(.card, .bg-white.border):hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #111; }
+html[data-aw-theme="manga"] .text-brand { color: #111; }
+html[data-aw-theme="manga"] .bg-brand-soft { background-color: #fff27a; }
 .theme-manga .anime-aside {
   background: #fff;
   border-color: #111;
@@ -236,13 +236,13 @@ html:has(.theme-manga) .bg-brand-soft { background-color: #fff27a; }
 @media (prefers-reduced-motion: reduce) { .aw-pic-fade { animation: none; } }
 .aw-pic-card { border: 2px solid var(--color-brand); box-shadow: 0 10px 30px -14px var(--color-brand); }
 .aw-pic-mini { border: 2px solid var(--color-brand); }
-html:has(.theme-manga) .aw-pic-card { border: 2.5px solid #111; box-shadow: 5px 5px 0 #111; border-radius: 6px; }
+html[data-aw-theme="manga"] .aw-pic-card { border: 2.5px solid #111; box-shadow: 5px 5px 0 #111; border-radius: 6px; }
 
 /*
  * «Ретро-веб» — the web of the 90s: dark pixel grid, the panel is one big Windows-95-style window,
  * cards are small windows with a purple title bar, pixel font for titles. Colours: orange, teal, cream, deep purple.
  */
-html:has(.theme-retro) {
+html[data-aw-theme="retro"] {
   background: #1b1740;
   --color-brand: #e8621c;
   --color-brand-dark: #c44f12;
@@ -257,13 +257,13 @@ html:has(.theme-retro) {
   --radius-btn: 0px;
   --aw-pixel: "Pixelify Sans", ui-monospace, monospace;
 }
-html:has(.theme-retro) body {
+html[data-aw-theme="retro"] body {
   background:
     linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 24px 24px,
     linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px) 0 0 / 24px 24px,
     radial-gradient(900px 500px at 100% 0%, rgba(123, 92, 255, 0.25), transparent 60%),
     #1b1740;
-  background-attachment: fixed;
+  /* no «fixed»: it repainted the whole screen on every scroll */
 }
 /* Menu: dark, cream text, pixel font; the open section is a teal-framed button. */
 .theme-retro .anime-aside {
@@ -339,7 +339,7 @@ html:has(.theme-retro) body {
 }
 .theme-retro main h2 { color: #0e7c74; }
 /* Cards: small windows (purple title bar with three buttons, hard pixel shadow). */
-html:has(.theme-retro) main :is(.card, .bg-white.border.rounded-2xl) {
+html[data-aw-theme="retro"] main :is(.card, .bg-white.border.rounded-2xl) {
   border: 3px solid #1b1740 !important;
   border-top-width: 14px !important;
   border-radius: 0 !important;
@@ -347,33 +347,33 @@ html:has(.theme-retro) main :is(.card, .bg-white.border.rounded-2xl) {
   box-shadow: 4px 4px 0 #1b1740;
   transition: transform 0.1s, box-shadow 0.1s;
 }
-html:has(.theme-retro) main :is(.card, .bg-white.border.rounded-2xl):hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #1b1740; }
-html:has(.theme-retro) main :is(.card, .bg-white.border.rounded-2xl):not(:is(.bg-emerald-50, .bg-blue-50, .bg-orange-50)) { border-top-color: #5b3cc4 !important; }
-html:has(.theme-retro) :is(.bg-white\/80, .bg-white\/90) { background-color: rgba(255, 250, 240, 0.92); }
+html[data-aw-theme="retro"] main :is(.card, .bg-white.border.rounded-2xl):hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #1b1740; }
+html[data-aw-theme="retro"] main :is(.card, .bg-white.border.rounded-2xl):not(:is(.bg-emerald-50, .bg-blue-50, .bg-orange-50)) { border-top-color: #5b3cc4 !important; }
+html[data-aw-theme="retro"] :is(.bg-white\/80, .bg-white\/90) { background-color: rgba(255, 250, 240, 0.92); }
 /* Small framed things (chips, counters): a plain pixel frame, no title bar. */
-html:has(.theme-retro) main .bg-white.border:is(.rounded-full, .rounded-lg) {
+html[data-aw-theme="retro"] main .bg-white.border:is(.rounded-full, .rounded-lg) {
   border: 2px solid #1b1740;
   border-radius: 0;
   box-shadow: 2px 2px 0 #1b1740;
 }
-html:has(.theme-retro) :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
+html[data-aw-theme="retro"] :is(input, select, textarea):not([type="checkbox"], [type="radio"], [type="range"], [type="file"]) {
   border: 2px solid #1b1740;
   border-radius: 0;
   background-color: #fff;
 }
-html:has(.theme-retro) :is(.btn, .btn-primary, .btn-ghost, .btn-whatsapp) {
+html[data-aw-theme="retro"] :is(.btn, .btn-primary, .btn-ghost, .btn-whatsapp) {
   border: 2px solid #1b1740;
   box-shadow: 3px 3px 0 #1b1740;
   font-family: var(--aw-pixel);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-html:has(.theme-retro) :is(.btn, .btn-primary, .btn-ghost, .btn-whatsapp):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1b1740; }
-html:has(.theme-retro) .rounded-full:not(img, .aw-pic-mini) { border-radius: 0; }
+html[data-aw-theme="retro"] :is(.btn, .btn-primary, .btn-ghost, .btn-whatsapp):active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1b1740; }
+html[data-aw-theme="retro"] .rounded-full:not(img, .aw-pic-mini) { border-radius: 0; }
 /* Client rows keep their colours. */
-html:has(.theme-retro) .bg-emerald-50 .bg-brand { background-color: #16a36a; }
-html:has(.theme-retro) .bg-emerald-50 .bg-brand-soft.text-brand { background-color: #d3f5e4; color: #0d7a4c; }
-html:has(.theme-retro) .bg-blue-50 .bg-brand { background-color: #3b82f6; }
-html:has(.theme-retro) .bg-blue-50 .bg-brand-soft.text-brand { background-color: #dbe8ff; color: #1d4ed8; }
-html:has(.theme-retro) .bg-orange-50 .bg-brand { background-color: #f97316; }
-html:has(.theme-retro) .bg-orange-50 .bg-brand-soft.text-brand { background-color: #ffe4cc; color: #c2410c; }
+html[data-aw-theme="retro"] .bg-emerald-50 .bg-brand { background-color: #16a36a; }
+html[data-aw-theme="retro"] .bg-emerald-50 .bg-brand-soft.text-brand { background-color: #d3f5e4; color: #0d7a4c; }
+html[data-aw-theme="retro"] .bg-blue-50 .bg-brand { background-color: #3b82f6; }
+html[data-aw-theme="retro"] .bg-blue-50 .bg-brand-soft.text-brand { background-color: #dbe8ff; color: #1d4ed8; }
+html[data-aw-theme="retro"] .bg-orange-50 .bg-brand { background-color: #f97316; }
+html[data-aw-theme="retro"] .bg-orange-50 .bg-brand-soft.text-brand { background-color: #ffe4cc; color: #c2410c; }
