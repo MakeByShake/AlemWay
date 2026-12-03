@@ -11,8 +11,9 @@ function keyOf(text: string) {
   return /^[A-Za-z0-9_-]{20,80}$/.test(t) ? t : null;
 }
 
-export function AppStart() {
-  const [who, setWho] = useState<"client" | null>(null);
+/** `staff`: this device may see «Я сотрудник»; otherwise only the client entrance is shown. */
+export function AppStart({ staff = false }: { staff?: boolean }) {
+  const [who, setWho] = useState<"client" | null>(staff ? null : "client");
   const [link, setLink] = useState("");
   const [bad, setBad] = useState(false);
   const card = "card flex w-full items-center gap-4 p-5 text-left hover:border-brand";
@@ -22,7 +23,7 @@ export function AppStart() {
       {/* eslint-disable-next-line @next/next/no-img-element -- a small static logo */}
       <img src="/brand/alemway_icon.svg" alt="" width={72} height={72} className="mx-auto h-[72px] w-[72px] rounded-[20px]" />
       <h1 className="mt-4 text-center text-[26px] font-bold">AlemWay</h1>
-      <p className="mt-1 text-center text-[15px] text-muted">Кім кіреді? · Кто входит?</p>
+      {staff && <p className="mt-1 text-center text-[15px] text-muted">Кім кіреді? · Кто входит?</p>}
 
       {who !== "client" ? (
         <div className="mt-8 grid gap-3">
@@ -47,6 +48,10 @@ export function AppStart() {
           className="card mt-8 p-5"
           onSubmit={(e) => {
             e.preventDefault();
+            // The staff link pasted here (the app can't always open links itself): this device gets «Я сотрудник».
+            const staffKey = link.trim().match(/\/app\/s\/([A-Za-z0-9_-]{10,80})/)?.[1];
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+            if (staffKey) return void (window.location.href = `/app/s/${staffKey}`);
             const k = keyOf(link);
             if (!k) return setBad(true);
             // A full page load: the login link sets the cabinet cookie on the server.
@@ -75,9 +80,11 @@ export function AppStart() {
           <button type="submit" className="btn-primary mt-4 min-h-12 w-full text-[16px]">
             Войти
           </button>
-          <button type="button" onClick={() => setWho(null)} className="mt-2 w-full py-2 text-[14px] font-medium text-muted hover:text-ink">
-            Назад
-          </button>
+          {staff && (
+            <button type="button" onClick={() => setWho(null)} className="mt-2 w-full py-2 text-[14px] font-medium text-muted hover:text-ink">
+              Назад
+            </button>
+          )}
         </form>
       )}
     </main>

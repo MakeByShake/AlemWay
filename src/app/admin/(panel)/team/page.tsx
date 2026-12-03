@@ -1,8 +1,9 @@
 import { getAdminUsers } from "@/lib/admin/data";
-import { ROLE_OPTIONS, ROLE_TITLES, isTopRole, requireAdminUser } from "@/lib/admin/session";
+import { ROLE_OPTIONS, ROLE_TITLES, isTopRole, requireAdminUser, staffEntryKey } from "@/lib/admin/session";
+import { siteUrl } from "@/lib/i18n-content";
 import { addManagerAction, removeManagerAction, renameMemberAction, setConsultantAction, setPasswordAction, setRoleAction } from "../../actions";
 import { Badge, PageTitle, fmtDate } from "@/components/admin/bits";
-import { ActionForm, AutoSelect, ConfirmForm, SubmitButton } from "@/components/admin/ui";
+import { ActionForm, AutoSelect, ConfirmForm, CopyButton, SubmitButton } from "@/components/admin/ui";
 
 export const metadata = { title: "Команда" };
 
@@ -27,6 +28,19 @@ export default async function TeamPage() {
             <SubmitButton pendingText="Сохраняем…">Сменить</SubmitButton>
           </ActionForm>
         </section>
+
+        {owner && (
+          <section className="card p-4 sm:p-6">
+            <h2 className="text-[18px] font-bold">Вход для сотрудников в приложении</h2>
+            <p className="mt-1 text-[14px] text-muted">
+              Клиенты в приложении видят только вход в свой кабинет. Чтобы на телефоне сотрудника появился выбор «Я клиент / Я сотрудник», откройте на нём эту ссылку один раз или вставьте её в приложении в поле «Личная ссылка» (либо просто войдите в админку на этом телефоне). Не отправляйте её клиентам.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <code className="min-w-0 flex-1 rounded-lg bg-surface px-3 py-2 text-[13px] break-all">{`${siteUrl()}/app/s/${staffEntryKey()}`}</code>
+              <CopyButton text={`${siteUrl()}/app/s/${staffEntryKey()}`} />
+            </div>
+          </section>
+        )}
 
         {owner && (
           <section className="card p-4 sm:p-6">
