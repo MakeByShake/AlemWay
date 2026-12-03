@@ -88,6 +88,20 @@ export async function checkPassword(password: string, stored: string) {
 
 const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
 
+/**
+ * Staff entrance of the app: the start screen offers «Я сотрудник» only on a device that opened the staff link
+ * (/app/s/<key>) or logged in to the admin once. Clients see only their own entrance. The key comes from the
+ * server secret, so it is not in the (public) code; it stays the same until the secret changes.
+ */
+export const STAFF_DEVICE_COOKIE = "aw_staff_device";
+export const staffEntryKey = () => sign("aw-staff-entry-v1").slice(0, 24);
+export const isStaffDevice = (value: string | undefined) => {
+  if (!value) return false;
+  const want = Buffer.from(staffEntryKey());
+  const got = Buffer.from(value);
+  return got.length === want.length && timingSafeEqual(got, want);
+};
+
 export function sessionValue(user: Pick<AdminUser, "login" | "sessionVersion">) {
   const exp = Date.now() + SESSION_DAYS * 86_400_000;
   const payload = `${user.login}.${exp}.${user.sessionVersion}`;

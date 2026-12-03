@@ -7,6 +7,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
   ADMIN_COOKIE,
+  STAFF_DEVICE_COOKIE,
+  staffEntryKey,
   ADMIN_THEMES,
   canPickTheme,
   LOGIN_RE,
@@ -76,6 +78,8 @@ async function setSessionCookie(value: string, maxAge: number) {
   // Secure everywhere except a local test server on http://localhost.
   const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test((await headers()).get("host") ?? "");
   (await cookies()).set(ADMIN_COOKIE, value, { httpOnly: true, secure: !local, sameSite: "lax", path: "/", maxAge });
+  // A device a staff member logged in on keeps «Я сотрудник» on the app's start screen (for a year).
+  (await cookies()).set(STAFF_DEVICE_COOKIE, staffEntryKey(), { httpOnly: true, secure: !local, sameSite: "lax", path: "/", maxAge: 365 * 86_400 });
 }
 
 export async function loginAction(_prev: ActionState, fd: FormData): Promise<ActionState> {
