@@ -53,6 +53,9 @@ export type CabinetRow = {
   deadline?: string;
   /** The stamped declaration (or its second page) is uploaded. */
   stampFile?: boolean;
+  /** No passport scan / no certificate (and the team did not allow «без справки»). */
+  noPassport?: boolean;
+  noCert?: boolean;
   _id: string;
   number?: number;
   _createdAt: string;
@@ -120,6 +123,7 @@ export async function getCabinets(filter: { service?: string; status?: string; q
       _id, number, _createdAt, service, status, clientName, clientPhone, "firstName": data.firstName, "lastName": data.lastName, managerName, sellerName, party,
       "dean": ${deanOpen}, "noManager": !defined(manager), readiness, deadline,
       "stampFile": defined(files.signed.path) || defined(files.signed2.path),
+      "noPassport": !defined(files.passport.path), "noCert": !defined(files.enrollment.path) && noEnrollment != true,
       "license": select(defined(files.license) || data.licenseStatus == "yes" => "yes", data.licenseStatus == "soon" => "soon"),
       "licenseCat": data.driverLicense, "licenseReady": data.licenseReady, "employerName": select(defined(employer) => employerName),
       "uniAi": aiCheck.fields.txtfDritteName, "uniRaw": data.uniName
@@ -198,7 +202,8 @@ export async function getDashboard(login: string, onlyMine = false) {
       },
       "actionClients": *[_type == "cabinet" && ${notDraft} && coalesce(group, "new") != "baybol" && (status in ["signed_uploaded", "keta_applying"] || ${deanOpen}) && (!$onlyMine || manager == $login || seller == $login)] | order(_updatedAt desc)[0...12]{
         _id, number, _createdAt, service, status, clientName, clientPhone, "firstName": data.firstName, "lastName": data.lastName, "dean": ${deanOpen},
-        "stampFile": defined(files.signed.path) || defined(files.signed2.path)
+        "stampFile": defined(files.signed.path) || defined(files.signed2.path),
+        "noPassport": !defined(files.passport.path), "noCert": !defined(files.enrollment.path) && noEnrollment != true
       }
     }`,
     { login, onlyMine }

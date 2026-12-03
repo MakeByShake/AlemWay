@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { adminAccess, adminError, canSeeCabinet } from "@/lib/admin-auth";
 import { logActivity } from "@/lib/admin/activity";
-import { FILE_LABELS, MANAGER_UPLOAD_KINDS, SERVICE_FILES, serviceOf, type CabinetStatus, type ManagerUploadKind } from "@/lib/cabinet/fields";
+import { FILE_LABELS, MANAGER_UPLOAD_KINDS, SERVICE_FILES, serviceOf, type CabinetStatus, type ManagerUploadKind, missingStampDocs } from "@/lib/cabinet/fields";
 import { cabinetAdminUrl, managerLine, displayName, getCabinet, patchCabinet } from "@/lib/cabinet/server";
 import { readUpload, storeCabinetFile } from "@/lib/cabinet/uploads";
 import { missingAnketaFromDeclaration, readDeclarationFields } from "@/lib/cabinet/declaration";
@@ -53,7 +53,11 @@ export async function POST(req: NextRequest) {
   const set: Record<string, unknown> = { [`files.${kind}`]: file };
   if (kind === "zav") Object.assign(set, { status: atLeast(cab.status, "zav_received"), zavReceivedAt: file.uploadedAt });
   if (kind === "declaration") set.status = atLeast(cab.status, "declaration_ready");
-  if (kind === "signed") Object.assign(set, { status: atLeast(cab.status, "signed_uploaded"), signedAt: file.uploadedAt });
+  // The stamped declaration moves the client to stage 3 only when the passport and certificate are in too; otherwise it is just stored.
+  if (kind === "signed") {
+    set.signedAt = file.uploadedAt;
+    if (!missingStampDocs(cab.service, (k) => Boolean(cab.files?.[k]?.path), cab.noEnrollment).length) set.status = atLeast(cab.status, "signed_uploaded");
+  }
   // Approved K-ETA: always moves to «одобрено» (also after a mistaken «отказ»).
   if (kind === "keta") set.status = cab.status === "done" ? "done" : "keta_approved";
   // A declaration uploaded by hand: its field values fill the empty questionnaire fields.
@@ -64,7 +68,7 @@ export async function POST(req: NextRequest) {
   if (kind === "zav") await chatEvent(id, "zav", { doc: "zav", action: "download" });
   else if (kind === "keta") await chatEvent(id, "keta", { doc: "keta", action: "download" });
   else if (kind === "declaration") await declarationEvent(cab);
-  else if (kind === "signed" && set.status !== cab.status) await chatEvent(id, "stage", { arg: set.status as string });
+  else if (kind === "signed" && set.status && set.status !== cab.status) await chatEvent(id, "stage", { arg: set.status as string });
   await logActivity({ login: access.login }, "file_upload", `загрузил(а) файл «${FILE_LABELS[kind]?.ru ?? kind}»`, cab);
 
   if (kind === "zav") {
@@ -89,5 +93,10 @@ export async function POST(req: NextRequest) {
       `📋 <a href="${cabinetAdminUrl(id)}">Открыть кабинет в админке</a>`,
     ]);
   }
-  return NextResponse.json({ ok: true, status: set.status ?? cab.status });
+  // Stamped declaration stored, but the stage stays: tell the team what is still missing.
+  const gaps = kind === "signed" && !set.status ? missingStampDocs(cab.service, (k) => Boolean(cab.files?.[k]?.path), cab.noEnrollment) : [];
+  const note = gaps.length
+    ? `Файл сохранён, но этап не сдвинут: в кабинете нет — ${gaps.map((k) => (k === "passport" ? "скана паспорта" : "справки")).join(", ")}. Загрузите их, и клиента можно будет перевести на 3-й этап.`
+    : undefined;
+  return NextResponse.json({ ok: true, status: set.status ?? cab.status, note });
 }

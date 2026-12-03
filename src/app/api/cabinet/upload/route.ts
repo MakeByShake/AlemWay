@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isSameOrigin } from "@/lib/http";
-import { FILE_LABELS, SERVICE_FILES, UPLOAD_KINDS, serviceOf, type UploadKind } from "@/lib/cabinet/fields";
+import { FILE_LABELS, SERVICE_FILES, STAMP_STAGES, UPLOAD_KINDS, serviceOf, type UploadKind } from "@/lib/cabinet/fields";
 import { currentCabinet, displayName, managerLine, patchCabinet } from "@/lib/cabinet/server";
 import { fixesToDo, lockReason } from "@/lib/cabinet/upload-rules";
 import { escapeHtml, sendTelegram } from "@/lib/telegram";
@@ -21,7 +21,7 @@ async function clientKind(req: NextRequest) {
   return { cab, kind } as const;
 }
 
-/** Client uploads: passport and certificate while filling in, then the signed declaration. */
+/** Client uploads: passport and certificate while filling in (and later, to add or replace them), then the signed declaration. */
 export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) return fail("forbidden", 403);
   const r = await clientKind(req);
@@ -50,6 +50,17 @@ export async function POST(req: NextRequest) {
       fix.note && `<b>Было:</b> ${escapeHtml(fix.note)}`,
       "",
       `🔍 <a href="${siteUrl()}/admin/review?id=${encodeURIComponent(cab._id)}">Проверить ещё раз</a>`,
+    ]).catch(() => null);
+  } else if (STAMP_STAGES.includes(cab.status ?? "")) {
+    // Documents are open to the client after stage 3 too: the team learns that a file came in or changed late.
+    await sendTelegram([
+      `<b>📎 Клиент ${cab.files?.[kind]?.path ? "заменил" : "добавил"} документ после 3-го этапа</b>`,
+      "",
+      `<b>Клиент:</b> ${escapeHtml(displayName(cab))}`,
+      managerLine(cab),
+      `<b>Документ:</b> ${escapeHtml(FILE_LABELS[kind].ru)}`,
+      "",
+      `🔍 <a href="${siteUrl()}/admin/review?id=${encodeURIComponent(cab._id)}">Проверить</a>`,
     ]).catch(() => null);
   }
 

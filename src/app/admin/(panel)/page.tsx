@@ -1,17 +1,12 @@
-import { STAMP_STAGES } from "@/lib/cabinet/fields";
 import Link from "next/link";
 import { getDashboard, cabinetName, countConsultationsToday, LEAD_STATUSES } from "@/lib/admin/data";
 import { almatyNow } from "@/lib/consultation";
 import { isFullRole, isTopRole, requireAdminUser } from "@/lib/admin/session";
 import { getAiStats } from "@/lib/ai/usage";
 import { AiBalance } from "@/components/admin/AiBalance";
-import { Badge, Empty, rowTone, PageTitle, Progress, SERVICE_SHORT, fmtDate } from "@/components/admin/bits";
+import { Badge, Empty, rowTone, stageGaps, PageTitle, Progress, SERVICE_SHORT, fmtDate } from "@/components/admin/bits";
 
 export const metadata = { title: "Главная" };
-
-/** Ferienjob client on a «stamp is in» stage without the stamped declaration file. */
-const noStampFile = (c: { service?: string; status?: string; stampFile?: boolean }) =>
-  (c.service ?? "ferienjob") === "ferienjob" && STAMP_STAGES.includes(c.status ?? "") && !c.stampFile;
 
 export default async function AdminHome() {
   const me = await requireAdminUser();
@@ -51,7 +46,7 @@ export default async function AdminHome() {
           ) : (
             <ul className="card divide-y divide-line">
               {d.actionClients.map((c) => (
-                <li key={c._id} title={rowTone(c.status, c.dean, noStampFile(c)).title} className={rowTone(c.status, c.dean, noStampFile(c)).cls}>
+                <li key={c._id} title={rowTone(c.status, c.dean, stageGaps(c).length > 0).title} className={rowTone(c.status, c.dean, stageGaps(c).length > 0).cls}>
                   <Link prefetch={false} href={`/admin/clients/${c._id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-surface">
                     <span className="font-semibold">
                       {c.number ? `№${c.number} · ` : ""}

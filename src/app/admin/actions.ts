@@ -30,7 +30,7 @@ import { escapeHtml, sendTelegram } from "@/lib/telegram";
 import { checkAndBuildDeclaration } from "@/lib/cabinet/ai-flow";
 import { chatEvent } from "@/lib/chat/server";
 import { aiReady } from "@/lib/ai/declaration";
-import { CABINET_STATUSES, STAMP_STAGES, FERIENJOB_FULL_SECTIONS, FILE_KINDS, FILE_LABELS, KETA_FIELDS, serviceOf, type FileKind } from "@/lib/cabinet/fields";
+import { CABINET_STATUSES, STAMP_STAGES, missingStampDocs, FERIENJOB_FULL_SECTIONS, FILE_KINDS, FILE_LABELS, KETA_FIELDS, serviceOf, type FileKind } from "@/lib/cabinet/fields";
 import { deleteFile } from "@/lib/cabinet/storage";
 
 const FERIENJOB_ALL_FIELDS = FERIENJOB_FULL_SECTIONS.flatMap((sec) => sec.fields);
@@ -222,11 +222,17 @@ export async function updateCabinetAction(_prev: ActionState, fd: FormData): Pro
   const unset: string[] = [];
   const status = s(fd, "status", 40);
   if (CABINET_STATUSES.some((x) => x.value === status)) set.status = status;
-  // «Печать есть» and later stages only with the stamped declaration in the cabinet (uploading it moves the stage by itself).
-  const wasBeforeStamp = !STAMP_STAGES.includes(cab.status ?? "waiting_data");
-  const hasStampFile = Boolean(cab.files?.signed?.path || cab.files?.signed2?.path);
-  if (set.status && serviceOf(cab.service) === "ferienjob" && wasBeforeStamp && STAMP_STAGES.includes(set.status as string) && !hasStampFile)
-    return { error: "Сначала загрузите декларацию с подписью и печатью декана: без неё клиента нельзя перевести на 3-й этап и дальше." };
+  // «Печать есть» and later stages only with all documents in the cabinet: the stamped declaration, passport and certificate.
+  // Checked on every move forward into these stages (going back is always allowed).
+  const order = CABINET_STATUSES.map((x) => x.value as string);
+  const forward = set.status && order.indexOf(set.status as string) > order.indexOf(cab.status ?? "waiting_data");
+  if (forward && serviceOf(cab.service) === "ferienjob" && STAMP_STAGES.includes(set.status as string)) {
+    const missing = [
+      ...(cab.files?.signed?.path || cab.files?.signed2?.path ? [] : ["декларация с подписью и печатью декана"]),
+      ...missingStampDocs(cab.service, (k) => Boolean(cab.files?.[k]?.path), cab.noEnrollment).map((k) => (k === "passport" ? "скан загранпаспорта" : "справка с места учёбы")),
+    ];
+    if (missing.length) return { error: `Нельзя перевести клиента дальше: в кабинете нет — ${missing.join(", ")}. Клиент может загрузить это сам в своём кабинете, или загрузите во вкладке «Файлы».` };
+  }
   const group = s(fd, "group", 10);
   if (group === "old" || group === "new" || group === "baybol") set.group = group;
   // «Продан для Baybol»: not our client — no number (ours stay 1…N); back to ours — the next number.

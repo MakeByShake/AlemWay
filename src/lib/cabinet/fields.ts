@@ -501,6 +501,16 @@ export type CabinetStatus = (typeof CABINET_STATUSES)[number]["value"];
 /** Ferienjob stages that mean the declaration with the dean's stamp is already in. */
 export const STAMP_STAGES: readonly string[] = ["signed_uploaded", "sent_partner", "zav_received", "visa_applying", "visa_received", "done"];
 
+/**
+ * Documents a Ferienjob client must have in the cabinet before stage 3 «Печать есть» and every stage after it
+ * (besides the stamped declaration itself). The certificate is dropped when the team allowed «без справки».
+ */
+export const STAMP_DOCS = ["passport", "enrollment"] as const;
+export function missingStampDocs(service: string | undefined | null, has: (kind: FileKind) => boolean, noEnrollment?: boolean): FileKind[] {
+  if (serviceOf(service) !== "ferienjob") return [];
+  return STAMP_DOCS.filter((k) => !(k === "enrollment" && noEnrollment) && !has(k));
+}
+
 export type PipelineStep = { status: CabinetStatus; title: { ru: string; kk: string }; who: "client" | "team" };
 
 /** The whole process of a client, in order. Both the client and the team see every step and what comes next. */

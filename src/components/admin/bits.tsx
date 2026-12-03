@@ -1,6 +1,6 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
-import { pipelineState, serviceOf, type CabinetStatus } from "@/lib/cabinet/fields";
+import { STAMP_STAGES, pipelineState, serviceOf, type CabinetStatus } from "@/lib/cabinet/fields";
 
 /** Server-safe pieces of the admin pages. */
 
@@ -18,6 +18,15 @@ export function Badge({ tone = "gray", children, className, title }: { tone?: To
   return <span title={title} className={clsx("inline-flex items-center rounded-full px-2.5 py-0.5 text-[12.5px] font-semibold whitespace-nowrap", TONES[tone], className)}>{children}</span>;
 }
 
+/** A list row: is there everything a client on stage 3 «Печать есть» and later must have? */
+export type GapsRow = { service?: string; status?: string; stampFile?: boolean; noPassport?: boolean; noCert?: boolean };
+
+/** What is missing for a Ferienjob client who is already on stage 3 or further (empty = all in place). */
+export function stageGaps(c: GapsRow): string[] {
+  if (serviceOf(c.service) !== "ferienjob" || !STAMP_STAGES.includes(c.status ?? "")) return [];
+  return [!c.stampFile && "декларации с печатью", c.noPassport && "паспорта", c.noCert && "справки"].filter(Boolean) as string[];
+}
+
 /** «Деканат не ставит печать» — the client waits for us. */
 /** Row colour in client lists: orange — dean won't stamp, blue — waiting for the dean, green — signed, white — nothing yet. */
 export function rowTone(status?: string | null, dean?: boolean, noStampFile?: boolean): { cls: string; title: string } {
@@ -25,8 +34,8 @@ export function rowTone(status?: string | null, dean?: boolean, noStampFile?: bo
   const st = status ?? "waiting_data";
   if (st === "waiting_data") return { cls: "border-l-4 border-l-transparent", title: "Документы и анкета" };
   if (st === "declaration_ready") return { cls: "border-l-4 border-l-blue-500 bg-blue-50", title: "Ждут подпись и печать декана" };
-  // Stage says «печать есть», but no stamped declaration is uploaded: someone moved the stage by hand.
-  if (noStampFile) return { cls: "border-l-4 border-l-red-500 bg-red-50", title: "Этап дальше печати, но декларации с печатью в кабинете нет" };
+  // Stage says «печать есть», but a required document is not in the cabinet (stamped declaration, passport or certificate).
+  if (noStampFile) return { cls: "border-l-4 border-l-red-500 bg-red-50", title: "Этап дальше печати, но в кабинете не хватает документов" };
   return { cls: "border-l-4 border-l-emerald-500 bg-emerald-50", title: "Подпись и печать есть" };
 }
 
@@ -36,7 +45,7 @@ export function RowLegend() {
     ["bg-orange-500", "декан не ставит печать — ждут нас"],
     ["bg-blue-500", "ждут печать декана"],
     ["bg-emerald-500", "подпись и печать есть"],
-    ["bg-red-500", "этап с печатью, а файла нет"],
+    ["bg-red-500", "этап с печатью, а документов не хватает"],
     ["border border-line bg-white", "документы и анкета"],
   ];
   return (

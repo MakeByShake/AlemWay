@@ -5,8 +5,7 @@ import { RememberListQuery } from "@/components/admin/ListMemory";
 import { getCabinets, cabinetName, getClientUnis, getManagerOptions } from "@/lib/admin/data";
 import { isFullRole, requireAdminUser } from "@/lib/admin/session";
 import { CABINET_STATUSES, PIPELINES } from "@/lib/cabinet/fields";
-import { STAMP_STAGES } from "@/lib/cabinet/fields";
-import { Badge, Empty, RowLegend, rowTone, PageTitle, Progress, SERVICE_SHORT, fmtDate, waLink, WA_TARGET } from "@/components/admin/bits";
+import { Badge, Empty, RowLegend, rowTone, stageGaps, PageTitle, Progress, SERVICE_SHORT, fmtDate, waLink, WA_TARGET } from "@/components/admin/bits";
 import { NewClientForm } from "@/components/admin/NewClientForm";
 import { ReadinessMark } from "@/components/admin/ReadinessMark";
 import { uniShort } from "@/lib/admin/universities";
@@ -230,9 +229,9 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
           <ul className="card divide-y divide-line">
           {rows.map((c) => {
             const wa = waLink(c.clientPhone);
-            // Ferienjob client «with a stamp» by stage, but the stamped declaration is not in the cabinet.
-            const noStamp = (c.service ?? "ferienjob") === "ferienjob" && STAMP_STAGES.includes(c.status ?? "") && !c.stampFile;
-            const tone = rowTone(c.status, c.dean, noStamp);
+            // Ferienjob client on stage 3 or further, but a required document is not in the cabinet.
+            const gaps = stageGaps(c);
+            const tone = rowTone(c.status, c.dean, gaps.length > 0);
             return (
               <li key={c._id} title={tone.title} className={`grid gap-2 px-4 py-3 lg:grid-cols-[minmax(0,360px)_1fr] lg:items-center lg:gap-4 ${tone.cls}`}>
                 <Link prefetch={false} href={`/admin/clients/${c._id}`} className="min-w-0 hover:text-brand">
@@ -248,9 +247,9 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
                 <div className="flex flex-wrap items-center gap-2">
                   {owner && <ReadinessMark id={c._id} value={c.readiness} suggested={c.dean ? "minus" : undefined} />}
                   <Progress service={c.service} status={c.status} />
-                  {noStamp && (
-                    <Badge tone="red" title="Этап стоит дальше печати, но файла декларации с печатью в кабинете нет. Верните этап или загрузите файл.">
-                      ⚠ нет декларации с печатью
+                  {gaps.length > 0 && (
+                    <Badge tone="red" title="Клиент на 3-м этапе или дальше, но этих документов в кабинете нет. Клиент может загрузить их сам в кабинете, или загрузите в админке.">
+                      ⚠ нет {gaps.join(", ")}
                     </Badge>
                   )}
                   {c.deadline && ["waiting_data", "declaration_ready"].includes(c.status ?? "waiting_data") && (() => {

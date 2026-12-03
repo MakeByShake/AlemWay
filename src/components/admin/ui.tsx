@@ -325,8 +325,9 @@ export function FileUpload({ id, kind, label }: { id: string; kind: string; labe
             const fd = new FormData();
             fd.append("file", file);
             const res = await fetch(`/api/admin/cabinet/upload?id=${encodeURIComponent(id)}&kind=${kind}`, { method: "POST", body: fd });
-            const j = (await res.json().catch(() => ({}))) as { message?: string };
+            const j = (await res.json().catch(() => ({}))) as { message?: string; note?: string };
             if (!res.ok) throw new Error(j.message || `Ошибка ${res.status}`);
+            if (j.note) setError(j.note);
             router.refresh();
           } catch (err) {
             setError(err instanceof Error ? err.message : String(err));
