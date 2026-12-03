@@ -56,6 +56,8 @@ export type CabinetRow = {
   /** No passport scan / no certificate (and the team did not allow «без справки»). */
   noPassport?: boolean;
   noCert?: boolean;
+  /** Stamped declaration sent while the passport / certificate is missing (stays on stage 2 until they come). */
+  signedSent?: boolean;
   _id: string;
   number?: number;
   _createdAt: string;
@@ -123,7 +125,7 @@ export async function getCabinets(filter: { service?: string; status?: string; q
       _id, number, _createdAt, service, status, clientName, clientPhone, "firstName": data.firstName, "lastName": data.lastName, managerName, sellerName, party,
       "dean": ${deanOpen}, "noManager": !defined(manager), readiness, deadline,
       "stampFile": defined(files.signed.path) || defined(files.signed2.path),
-      "noPassport": !defined(files.passport.path), "noCert": !defined(files.enrollment.path) && noEnrollment != true,
+      "noPassport": !defined(files.passport.path), "noCert": !defined(files.enrollment.path) && noEnrollment != true, "signedSent": defined(signedSentAt),
       "license": select(defined(files.license) || data.licenseStatus == "yes" => "yes", data.licenseStatus == "soon" => "soon"),
       "licenseCat": data.driverLicense, "licenseReady": data.licenseReady, "employerName": select(defined(employer) => employerName),
       "uniAi": aiCheck.fields.txtfDritteName, "uniRaw": data.uniName

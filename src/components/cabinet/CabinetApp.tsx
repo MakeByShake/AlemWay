@@ -66,6 +66,8 @@ export type CabinetView = {
   reform: boolean;
   /** Team allowed the declaration without the certificate: study data is typed in. */
   noEnrollment: boolean;
+  /** Stamped declaration sent while the passport / certificate is missing: waits for them on stage 2. */
+  signedSent: boolean;
   /** Hand-in deadline set by the team (YYYY-MM-DD, until 23:59 Almaty). */
   deadline: string | null;
   /** Open «деканат не ставит печать» report, if any. */
@@ -252,10 +254,11 @@ export function CabinetApp({ view, locale }: { view: CabinetView; locale: Cabine
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch(`/api/cabinet/upload?kind=${kind}`, { method: "POST", body: fd });
-      const json = (await res.json().catch(() => ({}))) as { file?: FileMeta; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { file?: FileMeta; error?: string; advanced?: boolean };
       if (res.ok && json.file) {
         setFiles((f) => ({ ...f, [kind]: json.file! }));
-        if (kind === "signed" || kind === "signed2" || view.fixes.some((x) => x.kind === kind)) router.refresh();
+        // The last missing document moved the client to stage 3: show the new stage.
+        if (json.advanced || kind === "signed" || kind === "signed2" || view.fixes.some((x) => x.kind === kind)) router.refresh();
       } else {
         setNotice({
           tone: "err",
@@ -295,12 +298,6 @@ export function CabinetApp({ view, locale }: { view: CabinetView; locale: Cabine
     setBusy("submitSigned");
     try {
       const res = await fetch("/api/cabinet/submit-signed", { method: "POST" });
-      if (res.status === 400) {
-        // A document is missing (e.g. opened in two tabs): show what to upload.
-        router.refresh();
-        setNotice({ tone: "err", text: t.missingBeforeSend });
-        return;
-      }
       if (!res.ok) throw new Error();
       router.refresh();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -472,10 +469,10 @@ export function CabinetApp({ view, locale }: { view: CabinetView; locale: Cabine
                   onPick={(f) => upload("signed", f)}
                   onDelete={() => removeFile("signed")}
                 />
-                {files.signed && missingDocs.length > 0 && (
+                {files.signed && view.signedSent && missingDocs.length > 0 && (
                   <div role="alert" className="mt-4 rounded-xl border-2 border-red-300 bg-red-50 p-4 text-red-700">
                     <p className="flex items-center gap-2 text-[15px] font-semibold">
-                      <AlertCircle className="h-5 w-5 shrink-0" /> {t.missingBeforeSend}
+                      <AlertCircle className="h-5 w-5 shrink-0" /> {t.signedSentWait}
                     </p>
                     <ul className="mt-1.5 list-disc space-y-0.5 pl-7 text-[15px] font-semibold">
                       {missingDocs.map((k) => (
@@ -487,9 +484,24 @@ export function CabinetApp({ view, locale }: { view: CabinetView; locale: Cabine
                     </a>
                   </div>
                 )}
-                {files.signed && missingDocs.length === 0 && (
+                {files.signed && !view.signedSent && (
                   <div className="mt-4 rounded-xl bg-brand-soft p-4">
                     <p className="text-[15px]">{t.submitSignedHint}</p>
+                    {missingDocs.length > 0 && (
+                      <div role="alert" className="mt-3 rounded-xl border-2 border-red-300 bg-red-50 p-3 text-red-700">
+                        <p className="flex items-center gap-2 text-[15px] font-semibold">
+                          <AlertCircle className="h-5 w-5 shrink-0" /> {t.missingBeforeSend}
+                        </p>
+                        <ul className="mt-1.5 list-disc space-y-0.5 pl-7 text-[15px] font-semibold">
+                      {missingDocs.map((k) => (
+                        <li key={k}>{FILE_LABELS[k][locale]}</li>
+                      ))}
+                    </ul>
+                    <a href="#my-docs" className="mt-2 inline-block text-[14px] underline">
+                      {t.missingBeforeSendHint}
+                    </a>
+                      </div>
+                    )}
                     <button type="button" onClick={submitSigned} disabled={busy !== null} className="btn-primary mt-3 w-full sm:w-auto">
                       {busy === "submitSigned" ? (
                         <>

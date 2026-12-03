@@ -247,6 +247,11 @@ export default async function ClientsPage({ searchParams }: { searchParams: Prom
                 <div className="flex flex-wrap items-center gap-2">
                   {owner && <ReadinessMark id={c._id} value={c.readiness} suggested={c.dean ? "minus" : undefined} />}
                   <Progress service={c.service} status={c.status} />
+                  {c.status === "declaration_ready" && c.signedSent && (c.noPassport || c.noCert) && (
+                    <Badge tone="amber" title="Клиент уже сдал декларацию с печатью. На 3-й этап перейдёт сам, когда загрузит недостающее.">
+                      🕓 печать сдана, нет {[c.noPassport && "паспорта", c.noCert && "справки"].filter(Boolean).join(", ")}
+                    </Badge>
+                  )}
                   {gaps.length > 0 && (
                     <Badge tone="red" title="Клиент на 3-м этапе или дальше, но этих документов в кабинете нет. Клиент может загрузить их сам в кабинете, или загрузите в админке.">
                       ⚠ нет {gaps.join(", ")}

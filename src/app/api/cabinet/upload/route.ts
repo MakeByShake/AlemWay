@@ -3,6 +3,7 @@ import { isSameOrigin } from "@/lib/http";
 import { FILE_LABELS, SERVICE_FILES, STAMP_STAGES, UPLOAD_KINDS, serviceOf, type UploadKind } from "@/lib/cabinet/fields";
 import { currentCabinet, displayName, managerLine, patchCabinet } from "@/lib/cabinet/server";
 import { fixesToDo, lockReason } from "@/lib/cabinet/upload-rules";
+import { moveToStamp, stampGaps } from "@/lib/cabinet/stamp";
 import { escapeHtml, sendTelegram } from "@/lib/telegram";
 import { siteUrl } from "@/lib/i18n-content";
 import { deleteFile } from "@/lib/cabinet/storage";
@@ -64,7 +65,14 @@ export async function POST(req: NextRequest) {
     ]).catch(() => null);
   }
 
-  return NextResponse.json({ ok: true, file: { name: file.name, size: file.size, uploadedAt: file.uploadedAt } });
+  // The stamped declaration was already sent and this was the last missing document: on to stage 3.
+  let advanced = false;
+  if (cab.status === "declaration_ready" && cab.signedSentAt && (cab.files?.signed?.path || kind === "signed") && !stampGaps(cab, kind).length) {
+    await moveToStamp(cab);
+    advanced = true;
+  }
+
+  return NextResponse.json({ ok: true, advanced, file: { name: file.name, size: file.size, uploadedAt: file.uploadedAt } });
 }
 
 /** Client deletes their own file (a wrong photo, an old certificate) while they could replace it anyway. */
@@ -76,7 +84,8 @@ export async function DELETE(req: NextRequest) {
   const locked = lockReason(cab, kind, true);
   if (locked) return fail(locked, 409);
   const path = cab.files?.[kind]?.path;
-  await patchCabinet(cab._id, {}, [`files.${kind}`]);
+  // No stamped scan any more: the «sent» mark goes too, the client sends the new one again.
+  await patchCabinet(cab._id, {}, kind === "signed" ? [`files.${kind}`, "signedSentAt"] : [`files.${kind}`]);
   if (path) await deleteFile(path).catch(() => null);
   return NextResponse.json({ ok: true });
 }

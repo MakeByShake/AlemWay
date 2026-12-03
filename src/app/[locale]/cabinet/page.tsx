@@ -58,6 +58,7 @@ export default async function CabinetPage({ params }: { params: Promise<{ locale
     declarationDate: cab.declarationDate ?? null,
     reform: Boolean(cab.reform),
     noEnrollment: Boolean(cab.noEnrollment),
+    signedSent: Boolean(cab.signedSentAt),
     deadline: cab.deadline ?? null,
     deanIssue: cab.deanIssue && !cab.deanIssue.resolvedAt ? { uni: cab.deanIssue.uni, faculty: cab.deanIssue.faculty, group: cab.deanIssue.group, reason: cab.deanIssue.reason, phone: cab.deanIssue.phone ?? "" } : null,
     ai: cab.aiCheck ? { status: cab.aiCheck.status, missing: cab.aiCheck.missing, clientMessage: cab.aiCheck.clientMessage } : null,
