@@ -30,7 +30,7 @@ import { escapeHtml, sendTelegram } from "@/lib/telegram";
 import { checkAndBuildDeclaration } from "@/lib/cabinet/ai-flow";
 import { chatEvent } from "@/lib/chat/server";
 import { aiReady } from "@/lib/ai/declaration";
-import { CABINET_STATUSES, FERIENJOB_FULL_SECTIONS, FILE_KINDS, FILE_LABELS, KETA_FIELDS, serviceOf, type FileKind } from "@/lib/cabinet/fields";
+import { CABINET_STATUSES, STAMP_STAGES, FERIENJOB_FULL_SECTIONS, FILE_KINDS, FILE_LABELS, KETA_FIELDS, serviceOf, type FileKind } from "@/lib/cabinet/fields";
 import { deleteFile } from "@/lib/cabinet/storage";
 
 const FERIENJOB_ALL_FIELDS = FERIENJOB_FULL_SECTIONS.flatMap((sec) => sec.fields);
@@ -222,6 +222,11 @@ export async function updateCabinetAction(_prev: ActionState, fd: FormData): Pro
   const unset: string[] = [];
   const status = s(fd, "status", 40);
   if (CABINET_STATUSES.some((x) => x.value === status)) set.status = status;
+  // «Печать есть» and later stages only with the stamped declaration in the cabinet (uploading it moves the stage by itself).
+  const wasBeforeStamp = !STAMP_STAGES.includes(cab.status ?? "waiting_data");
+  const hasStampFile = Boolean(cab.files?.signed?.path || cab.files?.signed2?.path);
+  if (set.status && serviceOf(cab.service) === "ferienjob" && wasBeforeStamp && STAMP_STAGES.includes(set.status as string) && !hasStampFile)
+    return { error: "Сначала загрузите декларацию с подписью и печатью декана: без неё клиента нельзя перевести на 3-й этап и дальше." };
   const group = s(fd, "group", 10);
   if (group === "old" || group === "new" || group === "baybol") set.group = group;
   // «Продан для Baybol»: not our client — no number (ours stay 1…N); back to ours — the next number.
@@ -891,9 +896,13 @@ export async function deleteClientFileAction(fd: FormData) {
   const cab = id.startsWith("cabinets.") ? await getCabinet(id) : null;
   if (!cab || !FILE_KINDS.includes(kind)) return;
   const path = cab.files?.[kind]?.path;
-  await patchCabinet(id, {}, [`files.${kind}`]);
+  // The stamped declaration is gone (and no second page left): the client is back on «подпись и печать декана».
+  const otherStamp = kind === "signed" ? cab.files?.signed2?.path : kind === "signed2" ? cab.files?.signed?.path : "x";
+  const back = !otherStamp && cab.status === "signed_uploaded" ? (cab.files?.declaration?.path ? "declaration_ready" : "waiting_data") : null;
+  await patchCabinet(id, back ? { status: back } : {}, [`files.${kind}`]);
   if (path) await deleteFile(path);
   if (path) await logActivity(me, "file_delete", `удалил(а) файл «${FILE_LABELS[kind]?.ru ?? kind}»`, cab);
+  if (back) await logActivity(me, "status", `этап вернулся на «${statusTitle(back)}»: декларации с печатью больше нет`, cab);
   revalidatePath(`/admin/clients/${id}`);
 }
 

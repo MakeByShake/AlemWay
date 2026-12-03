@@ -51,6 +51,8 @@ export type Feedback = {
 
 export type CabinetRow = {
   deadline?: string;
+  /** The stamped declaration (or its second page) is uploaded. */
+  stampFile?: boolean;
   _id: string;
   number?: number;
   _createdAt: string;
@@ -117,6 +119,7 @@ export async function getCabinets(filter: { service?: string; status?: string; q
      ] | order(coalesce(number, 0) desc, _createdAt desc)[0...300]{
       _id, number, _createdAt, service, status, clientName, clientPhone, "firstName": data.firstName, "lastName": data.lastName, managerName, sellerName, party,
       "dean": ${deanOpen}, "noManager": !defined(manager), readiness, deadline,
+      "stampFile": defined(files.signed.path) || defined(files.signed2.path),
       "license": select(defined(files.license) || data.licenseStatus == "yes" => "yes", data.licenseStatus == "soon" => "soon"),
       "licenseCat": data.driverLicense, "licenseReady": data.licenseReady, "employerName": select(defined(employer) => employerName),
       "uniAi": aiCheck.fields.txtfDritteName, "uniRaw": data.uniName
@@ -194,7 +197,8 @@ export async function getDashboard(login: string, onlyMine = false) {
         _id, status, name, phone, serviceTitle, "createdAt": coalesce(createdAt, _createdAt)
       },
       "actionClients": *[_type == "cabinet" && ${notDraft} && coalesce(group, "new") != "baybol" && (status in ["signed_uploaded", "keta_applying"] || ${deanOpen}) && (!$onlyMine || manager == $login || seller == $login)] | order(_updatedAt desc)[0...12]{
-        _id, number, _createdAt, service, status, clientName, clientPhone, "firstName": data.firstName, "lastName": data.lastName, "dean": ${deanOpen}
+        _id, number, _createdAt, service, status, clientName, clientPhone, "firstName": data.firstName, "lastName": data.lastName, "dean": ${deanOpen},
+        "stampFile": defined(files.signed.path) || defined(files.signed2.path)
       }
     }`,
     { login, onlyMine }

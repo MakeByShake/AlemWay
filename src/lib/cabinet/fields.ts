@@ -498,6 +498,8 @@ export const CABINET_STATUSES = [
   { value: "done", title: "Завершено — вылет" },
 ] as const;
 export type CabinetStatus = (typeof CABINET_STATUSES)[number]["value"];
+/** Ferienjob stages that mean the declaration with the dean's stamp is already in. */
+export const STAMP_STAGES: readonly string[] = ["signed_uploaded", "sent_partner", "zav_received", "visa_applying", "visa_received", "done"];
 
 export type PipelineStep = { status: CabinetStatus; title: { ru: string; kk: string }; who: "client" | "team" };
 

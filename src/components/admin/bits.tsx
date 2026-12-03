@@ -20,11 +20,13 @@ export function Badge({ tone = "gray", children, className, title }: { tone?: To
 
 /** «Деканат не ставит печать» — the client waits for us. */
 /** Row colour in client lists: orange — dean won't stamp, blue — waiting for the dean, green — signed, white — nothing yet. */
-export function rowTone(status?: string | null, dean?: boolean): { cls: string; title: string } {
+export function rowTone(status?: string | null, dean?: boolean, noStampFile?: boolean): { cls: string; title: string } {
   if (dean) return { cls: "border-l-4 border-l-orange-500 bg-orange-50", title: "Деканат не ставит печать — ждут нашего действия" };
   const st = status ?? "waiting_data";
   if (st === "waiting_data") return { cls: "border-l-4 border-l-transparent", title: "Документы и анкета" };
   if (st === "declaration_ready") return { cls: "border-l-4 border-l-blue-500 bg-blue-50", title: "Ждут подпись и печать декана" };
+  // Stage says «печать есть», but no stamped declaration is uploaded: someone moved the stage by hand.
+  if (noStampFile) return { cls: "border-l-4 border-l-red-500 bg-red-50", title: "Этап дальше печати, но декларации с печатью в кабинете нет" };
   return { cls: "border-l-4 border-l-emerald-500 bg-emerald-50", title: "Подпись и печать есть" };
 }
 
@@ -34,6 +36,7 @@ export function RowLegend() {
     ["bg-orange-500", "декан не ставит печать — ждут нас"],
     ["bg-blue-500", "ждут печать декана"],
     ["bg-emerald-500", "подпись и печать есть"],
+    ["bg-red-500", "этап с печатью, а файла нет"],
     ["border border-line bg-white", "документы и анкета"],
   ];
   return (
