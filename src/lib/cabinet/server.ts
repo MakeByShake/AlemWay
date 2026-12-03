@@ -85,6 +85,8 @@ export type Cabinet = {
   enrollmentAnyLang?: boolean;
   /** Team allowed the declaration without any certificate (the client types the study data in the questionnaire). */
   noEnrollment?: boolean;
+  /** Client sent the stamped declaration while the passport or certificate was missing: stage 3 comes once they are uploaded. */
+  signedSentAt?: string;
   /** More phone numbers besides the main one (parents, a second number). */
   contacts?: ExtraContact[];
   reform?: boolean;
@@ -93,7 +95,7 @@ export type Cabinet = {
   archivedFiles?: (StoredFile & { kind: string; archivedAt: string })[];
 };
 
-const PROJECTION = `{_id, number, group, _rev, service, status, clientName, clientPhone, data, files, declarationDate, submittedAt, signedAt,
+const PROJECTION = `{_id, number, group, _rev, service, status, clientName, clientPhone, data, files, declarationDate, submittedAt, signedAt, signedSentAt,
   zavReceivedAt, employer, employerName, workCity, workPosition, workFrom, workTo, clientMessage, ketaValidUntil, manager, managerName, seller, sellerName, party, teamEdited, deanIssue, reform, reformAt, archivedFiles, deadline, enrollmentAnyLang, noEnrollment, contacts, price, discount, discountNote, plan, payments, aiCheck, review}`;
 
 export function writeClient(): SanityClient {

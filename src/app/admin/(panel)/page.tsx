@@ -4,7 +4,7 @@ import { almatyNow } from "@/lib/consultation";
 import { isFullRole, isTopRole, requireAdminUser } from "@/lib/admin/session";
 import { getAiStats } from "@/lib/ai/usage";
 import { AiBalance } from "@/components/admin/AiBalance";
-import { Badge, Empty, rowTone, PageTitle, Progress, SERVICE_SHORT, fmtDate } from "@/components/admin/bits";
+import { Badge, Empty, rowTone, stageGaps, PageTitle, Progress, SERVICE_SHORT, fmtDate } from "@/components/admin/bits";
 
 export const metadata = { title: "Главная" };
 
@@ -46,7 +46,7 @@ export default async function AdminHome() {
           ) : (
             <ul className="card divide-y divide-line">
               {d.actionClients.map((c) => (
-                <li key={c._id} title={rowTone(c.status, c.dean).title} className={rowTone(c.status, c.dean).cls}>
+                <li key={c._id} title={rowTone(c.status, c.dean, stageGaps(c).length > 0).title} className={rowTone(c.status, c.dean, stageGaps(c).length > 0).cls}>
                   <Link prefetch={false} href={`/admin/clients/${c._id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-surface">
                     <span className="font-semibold">
                       {c.number ? `№${c.number} · ` : ""}

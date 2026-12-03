@@ -39,6 +39,7 @@ import {
   type UploadKind,
   FILE_LABELS,
   fieldVisible,
+  missingStampDocs,
 } from "@/lib/cabinet/fields";
 import { CABINET_TEXT, type CabinetLocale } from "@/lib/cabinet/i18n";
 import { Pipeline } from "@/components/Pipeline";
@@ -65,6 +66,8 @@ export type CabinetView = {
   reform: boolean;
   /** Team allowed the declaration without the certificate: study data is typed in. */
   noEnrollment: boolean;
+  /** Stamped declaration sent while the passport / certificate is missing: waits for them on stage 2. */
+  signedSent: boolean;
   /** Hand-in deadline set by the team (YYYY-MM-DD, until 23:59 Almaty). */
   deadline: string | null;
   /** Open «деканат не ставит печать» report, if any. */
@@ -94,6 +97,8 @@ export function CabinetApp({ view, locale }: { view: CabinetView; locale: Cabine
   const [notice, setNotice] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [files, setFiles] = useState(view.files);
   const [ai, setAi] = useState(view.ai);
+  // Without these the stamped declaration can't be sent: the client uploads them first (shown in «Мои документы»).
+  const missingDocs = missingStampDocs(view.service, (k) => Boolean(files[k]), view.noEnrollment);
 
   const set = (key: string, value: string) => {
     setData((d) => ({ ...d, [key]: value }));
@@ -249,10 +254,11 @@ export function CabinetApp({ view, locale }: { view: CabinetView; locale: Cabine
       const fd = new FormData();
       fd.append("file", file);
       const res = await fetch(`/api/cabinet/upload?kind=${kind}`, { method: "POST", body: fd });
-      const json = (await res.json().catch(() => ({}))) as { file?: FileMeta; error?: string };
+      const json = (await res.json().catch(() => ({}))) as { file?: FileMeta; error?: string; advanced?: boolean };
       if (res.ok && json.file) {
         setFiles((f) => ({ ...f, [kind]: json.file! }));
-        if (kind === "signed" || kind === "signed2" || view.fixes.some((x) => x.kind === kind)) router.refresh();
+        // The last missing document moved the client to stage 3: show the new stage.
+        if (json.advanced || kind === "signed" || kind === "signed2" || view.fixes.some((x) => x.kind === kind)) router.refresh();
       } else {
         setNotice({
           tone: "err",
@@ -362,24 +368,6 @@ export function CabinetApp({ view, locale }: { view: CabinetView; locale: Cabine
           </div>
         )}
 
-        {!editable && !keta && LICENSE_LATER.includes(view.data.licenseStatus ?? "") && view.status !== "done" && (
-          <div className="card mt-6 p-5 sm:p-7">
-            <h2 className="h-card">{t.licenseLaterTitle}</h2>
-            <p className="mt-2 text-[14px] text-muted">{files.license ? t.licenseLaterDone : t.licenseLaterText}</p>
-            <div className="mt-4">
-              <FileRow
-                label={FILE_LABELS.license[locale].replace(/ \((необязательно|міндетті емес)\)$/, "")}
-                meta={files.license}
-                busy={busy === "license"}
-                t={t}
-                buttonText={files.license ? t.replace : t.upload}
-                onPick={(f) => upload("license", f)}
-                onDelete={() => removeFile("license")}
-              />
-            </div>
-          </div>
-        )}
-
         {view.fixes.length > 0 && (
           <div className="card mt-6 border-2 border-red-300 p-5 sm:p-7">
             <h2 className="flex items-center gap-2 text-[22px] font-bold text-red-700">
@@ -481,9 +469,39 @@ export function CabinetApp({ view, locale }: { view: CabinetView; locale: Cabine
                   onPick={(f) => upload("signed", f)}
                   onDelete={() => removeFile("signed")}
                 />
-                {files.signed && (
+                {files.signed && view.signedSent && missingDocs.length > 0 && (
+                  <div role="alert" className="mt-4 rounded-xl border-2 border-red-300 bg-red-50 p-4 text-red-700">
+                    <p className="flex items-center gap-2 text-[15px] font-semibold">
+                      <AlertCircle className="h-5 w-5 shrink-0" /> {t.signedSentWait}
+                    </p>
+                    <ul className="mt-1.5 list-disc space-y-0.5 pl-7 text-[15px] font-semibold">
+                      {missingDocs.map((k) => (
+                        <li key={k}>{FILE_LABELS[k][locale]}</li>
+                      ))}
+                    </ul>
+                    <a href="#my-docs" className="mt-2 inline-block text-[14px] underline">
+                      {t.missingBeforeSendHint}
+                    </a>
+                  </div>
+                )}
+                {files.signed && !view.signedSent && (
                   <div className="mt-4 rounded-xl bg-brand-soft p-4">
                     <p className="text-[15px]">{t.submitSignedHint}</p>
+                    {missingDocs.length > 0 && (
+                      <div role="alert" className="mt-3 rounded-xl border-2 border-red-300 bg-red-50 p-3 text-red-700">
+                        <p className="flex items-center gap-2 text-[15px] font-semibold">
+                          <AlertCircle className="h-5 w-5 shrink-0" /> {t.missingBeforeSend}
+                        </p>
+                        <ul className="mt-1.5 list-disc space-y-0.5 pl-7 text-[15px] font-semibold">
+                      {missingDocs.map((k) => (
+                        <li key={k}>{FILE_LABELS[k][locale]}</li>
+                      ))}
+                    </ul>
+                    <a href="#my-docs" className="mt-2 inline-block text-[14px] underline">
+                      {t.missingBeforeSendHint}
+                    </a>
+                      </div>
+                    )}
                     <button type="button" onClick={submitSigned} disabled={busy !== null} className="btn-primary mt-3 w-full sm:w-auto">
                       {busy === "submitSigned" ? (
                         <>
@@ -498,20 +516,44 @@ export function CabinetApp({ view, locale }: { view: CabinetView; locale: Cabine
               </div>
             )}
             {view.status === "declaration_ready" && <DeanIssueBox t={t} initial={view.deanIssue} uniName={view.data.uniName} />}
-            {view.status === "declaration_ready" && !files.passport && (
+            {(view.status === "signed_uploaded" || view.status === "sent_partner") && files.signed && (
               <div className="mt-6 border-t border-line pt-5">
-                <FileRow
-                  label={FILE_LABELS.passport[locale]}
-                  hint={t.passportLater}
-                  meta={files.passport}
-                  busy={busy === "passport"}
-                  t={t}
-                  buttonText={t.upload}
-                  onPick={(f) => upload("passport", f)}
-                  onDelete={() => removeFile("passport")}
-                />
+                <p className="mb-3 text-[14px] text-muted">{t.signedReplaceText}</p>
+                <FileRow label={t.signedOne} meta={files.signed} busy={busy === "signed"} t={t} buttonText={t.replace} onPick={(f) => upload("signed", f)} />
               </div>
             )}
+          </div>
+        )}
+
+        {!editable && !keta && view.status !== "done" && (
+          <div id="my-docs" className={clsx("card mt-6 scroll-mt-24 p-5 sm:p-7", missingDocs.length > 0 && "border-2 border-red-300")}>
+            <h2 className="h-card">{t.myDocsTitle}</h2>
+            <p className="mt-2 text-[14px] text-muted">{t.myDocsText}</p>
+            <div className="mt-5 space-y-4">
+              {SERVICE_FILES.ferienjob.form.map((kind) => (
+                <FileRow
+                  key={kind}
+                  label={FILE_LABELS[kind][locale]}
+                  hint={
+                    kind === "license" && LICENSE_LATER.includes(view.data.licenseStatus ?? "")
+                      ? files.license
+                        ? t.licenseLaterDone
+                        : t.licenseLaterText
+                      : kind === "enrollment" && view.noEnrollment
+                        ? t.noEnrollmentHint
+                        : undefined
+                  }
+                  status={missingDocs.includes(kind) ? t.docMissing : undefined}
+                  meta={files[kind]}
+                  busy={busy === kind}
+                  t={t}
+                  buttonText={files[kind] ? t.replace : t.upload}
+                  onPick={(f) => upload(kind, f)}
+                  // Deleting without a new file: only before the stamped declaration is sent (the licence until the trip).
+                  onDelete={view.status === "declaration_ready" || kind === "license" ? () => removeFile(kind) : undefined}
+                />
+              ))}
+            </div>
           </div>
         )}
 

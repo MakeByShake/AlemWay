@@ -26,15 +26,18 @@ export function lockReason(cab: Rules, kind: UploadKind, deleting = false): stri
   if (!deleting && fixesToDo(cab).some((x) => x.kind === kind)) return null;
   if (service === "keta") return status !== "waiting_data" ? "locked" : null;
   if (kind === "signed" || kind === "signed2") {
-    // Signed scans (2 copies): after the declaration exists, and can be replaced until ZAV arrives.
+    // Signed scans: after the declaration exists, and can be replaced until ZAV arrives (a wrong scan is often found late).
     if (!cab.files?.declaration?.path) return "no_declaration";
     // Deleting only before the client sends them to us.
     if (deleting) return status !== "declaration_ready" ? "locked" : null;
-    return status !== "declaration_ready" && status !== "signed_uploaded" ? "locked" : null;
+    return ["declaration_ready", "signed_uploaded", "sent_partner"].includes(status) ? null : "locked";
   }
-  // Driving licence: often comes a month later — can be added until the trip.
-  if (kind === "license") return status === "done" ? "locked" : null;
-  return status !== "waiting_data" && status !== "declaration_ready" ? "locked" : null;
+  // Passport, certificate, calendar, licence: the client may add or replace them at any stage until the trip,
+  // so a wrong file is fixed by the client, not by the team in the admin.
+  if (status === "done") return "locked";
+  // Deleting (without a new file) only while the questionnaire and the declaration are not handed in yet; the licence until the trip.
+  if (deleting && kind !== "license") return status !== "waiting_data" && status !== "declaration_ready" ? "locked" : null;
+  return null;
 }
 
 /** Documents the client may upload right now, in the order of the cabinet form. */
