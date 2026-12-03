@@ -90,6 +90,9 @@ self.addEventListener("fetch", (e) => {
     return;
   }
   if (e.request.mode !== "navigate") return;
+  // The admin loads straight from the network, without the worker in between: a navigation that failed
+  // through it showed «Нет интернета» (or hung) for the team while the site was up.
+  if (url.origin === self.location.origin && url.pathname.startsWith("/admin")) return;
   e.respondWith(fetch(e.request).catch(() => caches.match(OFFLINE, { ignoreVary: true })));
 });
 
