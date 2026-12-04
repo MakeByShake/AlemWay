@@ -557,9 +557,12 @@ function isRealDate(iso: string) {
 
 export type FieldError = "required" | "latin" | "date" | "email" | "url" | "number" | "phone" | "order" | "stay30" | "passportExpiry";
 
+/** Drops invisible marks a number copied from WhatsApp carries (U+202A…U+202C, U+200E, NBSP, …). */
+export const cleanPhone = (v: string) => v.replace(/[^\d+\s()-]/g, "").replace(/\s+/g, " ");
+
 /** Validates one value. Returns null when it is fine. */
 export function validateField(f: CabinetField, raw: string | undefined): FieldError | null {
-  const v = (raw ?? "").trim();
+  const v = (f.kind === "tel" ? cleanPhone(raw ?? "") : (raw ?? "")).trim();
   if (!v) return f.optional ? null : "required";
   if (f.latin && !LATIN.test(v)) return "latin";
   switch (f.kind) {

@@ -40,6 +40,7 @@ import {
   FILE_LABELS,
   fieldVisible,
   missingStampDocs,
+  cleanPhone,
 } from "@/lib/cabinet/fields";
 import { CABINET_TEXT, type CabinetLocale } from "@/lib/cabinet/i18n";
 import { Pipeline } from "@/components/Pipeline";
@@ -992,7 +993,7 @@ function Field({
             maxLength={f.maxLength}
             placeholder={f.placeholder}
             value={value}
-            onChange={(e) => onChange(e.target.value)}
+            onChange={(e) => onChange(f.kind === "tel" ? cleanPhone(e.target.value) : e.target.value)}
             className="field"
             aria-invalid={Boolean(error)}
             aria-describedby={describedBy}
