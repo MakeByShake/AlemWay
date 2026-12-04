@@ -58,7 +58,10 @@ export function tabOf(c: ReviewClient): ReviewTab {
   // A file changed after the check was finished → back to «проверить».
   const changed = REVIEW_DOCS.some((d) => c.files?.[d.kind]?.path && !markFresh(c, d.kind));
   if (!c.review?.doneAt || changed) return "todo";
-  return c.review.result === "problems" ? "problems" : "done";
+  // Counted from today's marks, not the result saved at «Проверено»: once a redone file is marked ✓ and
+  // nothing is ✗ or missing, the client moves to «Проверены» by itself.
+  const bad = REVIEW_DOCS.some((d) => (c.files?.[d.kind]?.path ? markFresh(c, d.kind)?.ok === false : d.required));
+  return bad ? "problems" : "done";
 }
 
 export async function reviewClients(): Promise<ReviewClient[]> {
